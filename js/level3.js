@@ -48,15 +48,21 @@ function createLevel3Phase1() {
       { x: 540, y: 1740, w: 240, h: 40, surface: "stone", kind: "floating" },
       { x: 180, y: 1680 - 46, w: 50, h: 46, surface: "wood", kind: "crate" },
 
+      // Staggered vertical climbing pillars for ascending/descending between elevations
+      { x: 960, y: 740, w: 130, h: 28, surface: "stone", kind: "floating" },
+      { x: 160, y: 1120, w: 140, h: 28, surface: "stone", kind: "floating" },
+      { x: 980, y: 1780, w: 140, h: 28, surface: "stone", kind: "floating" },
+
       // Bottom Deep Abyss Floor (y = 2040 — CP-3-03)
       { x: 80, y: 2040, w: 1120, h: 200, surface: "stone", kind: "ground" },
     ],
 
-    // One-way wooden scaffolding platforms bridging vertical drops
+    // One-way wooden scaffolding platforms arranged vertically in a zig-zag climb
     oneWayPlatforms: [
       { x: 545, y: 240, w: 210, h: 18, surface: "wood" },
       { x: 400, y: 390, w: 190, h: 18, surface: "wood" },
       { x: 740, y: 420, w: 170, h: 18, surface: "wood" },
+      { x: 180, y: 465, w: 140, h: 16, surface: "wood" },
       { x: 350, y: 760, w: 190, h: 18, surface: "wood" },
       { x: 610, y: 920, w: 200, h: 18, surface: "wood" },
       { x: 460, y: 1120, w: 220, h: 18, surface: "wood" },
@@ -65,6 +71,7 @@ function createLevel3Phase1() {
       { x: 760, y: 1580, w: 200, h: 18, surface: "wood" },
       { x: 380, y: 1890, w: 220, h: 18, surface: "wood" },
       { x: 780, y: 1890, w: 220, h: 18, surface: "wood" },
+      { x: 130, y: 1860, w: 135, h: 16, surface: "wood" },
     ],
 
     // Vertical shaft mining lift elevator

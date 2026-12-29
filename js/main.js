@@ -83,8 +83,16 @@ const game = new CobaltGame(canvas, {
   },
   onPhaseChange: (phase, levelNumber = 1) => {
     if (levelNumber === 3) {
-      stageKicker.textContent = "LEVEL 3 · PHASE 1";
-      stageTitle.textContent = "DEEP VERTICAL SHAFT";
+      if (phase >= 3) {
+        stageKicker.textContent = "LEVEL 3 · DEPTH ZONE 3";
+        stageTitle.textContent = "DEEP ABYSS FLOOR";
+      } else if (phase >= 2) {
+        stageKicker.textContent = "LEVEL 3 · PHASE 2";
+        stageTitle.textContent = "VERTICAL NAVIGATION";
+      } else {
+        stageKicker.textContent = "LEVEL 3 · PHASE 1";
+        stageTitle.textContent = "DEEP VERTICAL SHAFT";
+      }
     } else if (levelNumber === 2) {
       if (phase >= 4) {
         stageKicker.textContent = "LEVEL 2 · PHASE 4";

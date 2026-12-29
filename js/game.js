@@ -274,8 +274,18 @@ class CobaltGame {
         }
       }
 
-      // Dynamic phase banner transition (Level 1 only)
-      if (this.level.levelNumber === 1 || !this.level.levelNumber) {
+      // Dynamic phase banner transition (Level 1 & Level 3 elevation zones)
+      if (this.level.levelNumber === 3) {
+        const tier = this.player.bottom >= 1650 ? 3 : this.player.bottom >= 880 ? 2 : 1;
+        if (tier !== this.currentPhase) {
+          this.currentPhase = tier;
+          if (this.ui.onPhaseChange) this.ui.onPhaseChange(tier, 3);
+          if (this.ui.onToast) {
+            const names = { 1: "UPPER SHAFT RIM", 2: "VERTICAL ELEVATION TIER 2", 3: "DEEP ABYSS FLOOR" };
+            this.ui.onToast(`LEVEL 3 · ${names[tier]}`, "info");
+          }
+        }
+      } else if (this.level.levelNumber === 1 || !this.level.levelNumber) {
         const p3x = this.level.phase3StartX || 4430;
         const p2x = this.level.phase2StartX || 2400;
         const nextPhase = this.player.centerX >= p3x ? 3 : this.player.centerX >= p2x ? 2 : 1;
