@@ -224,7 +224,14 @@ class CobaltGame {
               this.ui.onToast(`${ha.label} ACTIVE · ELEVATION ${ha.elevation}m (${count}/${total})`, "heal");
             }
             if (this.ui.onPhaseChange && this.level.levelNumber === 3) {
-              this.ui.onPhaseChange(3, 3);
+              this.ui.onPhaseChange(count >= total ? 4 : 3, 3);
+            }
+            if (count >= total && !this.objectiveComplete) {
+              this.objectiveComplete = true;
+              this.sound.playObjectiveComplete();
+              if (this.ui.onToast) {
+                this.ui.onToast("ALL 4/4 HYPSOMETERS ONLINE · EXIT UNLOCKED!", "heal");
+              }
             }
             this._emitHud();
             break;
@@ -281,6 +288,31 @@ class CobaltGame {
             this._exitLockToastCooldown = 2.4;
             if (this.ui.onToast) {
               this.ui.onToast(`EXIT LOCKED · COLLECT ${need} MORE COBALT`, "warn");
+            }
+          }
+        }
+      } else if (gate && this.level.levelNumber === 3) {
+        const nearExit =
+          this.player.x + this.player.w >= gate.x - 18 &&
+          this.player.x <= gate.x + gate.w + 18 &&
+          this.player.bottom >= gate.y;
+        if (nearExit) {
+          if (this.objectiveComplete && !this.levelCompleted) {
+            this.levelCompleted = true;
+            this.sound.playLevelComplete();
+            this.particles.spawnBurst(this.player.centerX, this.player.centerY, 32, "#3ee2a8", 220, 90);
+            if (this.ui.onPhaseChange) this.ui.onPhaseChange(4, 3);
+            if (this.ui.onToast) {
+              this.ui.onToast("LEVEL 3 COMPLETE · VERTICAL SHAFT MASTERED!", "heal");
+            }
+          } else if (this._exitLockToastCooldown <= 0) {
+            const left = this.level.hypsometerArrays
+              ? this.level.hypsometerArrays.filter((h) => !h.activated).length
+              : 0;
+            this.sound.playExitLocked();
+            this._exitLockToastCooldown = 2.4;
+            if (this.ui.onToast) {
+              this.ui.onToast(`EXIT LOCKED · ACTIVATE ${left} MORE HYPSOMETER${left === 1 ? "" : "S"}`, "warn");
             }
           }
         }
