@@ -117,6 +117,14 @@ class GameRenderer {
     // 10. Solid rock terrain, pillars, floating slabs, beams & crates
     this._drawSolids(ctx, level.solids, level.stalactites);
 
+    // 10c. Cobalt-alloy hypsometer arrays (Level 3 Phase 3)
+    if (level.hypsometerArrays) {
+      for (const ha of level.hypsometerArrays) {
+        const dist = Math.hypot(player.centerX - ha.x, player.bottom - ha.y);
+        this._drawHypsometerArray(ctx, ha, dist < 76 && !player.dead, time);
+      }
+    }
+
     // 10b. Interactive mining equipment (Level 2 Phase 1)
     if (level.equipment) {
       for (const eq of level.equipment) {
@@ -1759,6 +1767,56 @@ class GameRenderer {
       ctx.arc(startX + i * gap, y, 3.2, 0, Math.PI * 2);
       ctx.fill();
     }
+  }
+
+  _drawHypsometerArray(ctx, ha, showPrompt, time) {
+    const x = ha.x;
+    const y = ha.y;
+    const pulse = 0.72 + Math.sin(time * 3.4) * 0.28;
+
+    ctx.save();
+    ctx.translate(x, y);
+
+    // Cobalt-alloy base pedestal
+    ctx.fillStyle = "#1c2a3d";
+    ctx.fillRect(-18, -14, 36, 14);
+    ctx.fillStyle = ha.activated ? "#3ee2a8" : "#3fa2ff";
+    ctx.fillRect(-12, -16, 24, 3);
+
+    // Twin alloy sensor masts
+    ctx.fillStyle = "#3c5470";
+    ctx.fillRect(-8, -76, 4, 62);
+    ctx.fillRect(4, -76, 4, 62);
+    ctx.fillStyle = "#7ea6cc";
+    ctx.fillRect(-12, -82, 24, 8);
+
+    // Glowing elevation crystal core
+    ctx.fillStyle = ha.activated
+      ? `rgba(62, 226, 168, ${(0.85 * pulse).toFixed(3)})`
+      : `rgba(122, 211, 255, ${(0.65 * pulse).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(0, -48, 7, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Label & elevation readout
+    ctx.textAlign = "center";
+    ctx.font = '700 9px ui-monospace, "Cascadia Mono", Consolas, monospace';
+    ctx.fillStyle = ha.activated ? "#96ffda" : "#9ad8ff";
+    ctx.fillText(ha.activated ? `${ha.label} · ${ha.elevation}m` : `${ha.label} · OFFLINE`, 0, -90);
+
+    if (showPrompt) {
+      const txt = ha.activated ? `ELEV ${ha.elevation}m` : `[E] READ ${ha.label}`;
+      ctx.fillStyle = "rgba(8, 15, 25, 0.92)";
+      ctx.strokeStyle = ha.activated ? "rgba(62, 226, 168, 0.85)" : "rgba(122, 211, 255, 0.85)";
+      ctx.lineWidth = 1.3;
+      ctx.fillRect(-56, -122, 112, 22);
+      ctx.strokeRect(-56, -122, 112, 22);
+      ctx.fillStyle = ha.activated ? "#96ffda" : "#e6f7ff";
+      ctx.font = '700 10px ui-monospace, "Cascadia Mono", Consolas, monospace';
+      ctx.fillText(txt, 0, -107);
+    }
+
+    ctx.restore();
   }
 
   _drawVignette(ctx, player) {

@@ -209,6 +209,29 @@ class CobaltGame {
         }
       }
 
+      // Interactive cobalt-alloy hypsometer arrays (Level 3 Phase 3)
+      if (this.level.hypsometerArrays && this.input.interactPressed) {
+        for (const ha of this.level.hypsometerArrays) {
+          const dist = Math.hypot(this.player.centerX - ha.x, this.player.bottom - ha.y);
+          if (dist < 76) {
+            ha.activated = true;
+            this.sound.playConsoleBeep();
+            this.particles.spawnRing(ha.x, ha.y - 48, "#3ee2a8", 10, 74, 0.55);
+            this.particles.spawnFloatingText(ha.x, ha.y - 102, `${ha.elevation}m DEPTH`, "#96ffda");
+            const count = this.level.hypsometerArrays.filter((h) => h.activated).length;
+            const total = this.level.hypsometerArrays.length;
+            if (this.ui.onToast) {
+              this.ui.onToast(`${ha.label} ACTIVE · ELEVATION ${ha.elevation}m (${count}/${total})`, "heal");
+            }
+            if (this.ui.onPhaseChange && this.level.levelNumber === 3) {
+              this.ui.onPhaseChange(3, 3);
+            }
+            this._emitHud();
+            break;
+          }
+        }
+      }
+
       // Interactive barometric tubes (Level 2 Phase 2)
       if (this.level.barometricTubes && this.input.interactPressed) {
         for (const tube of this.level.barometricTubes) {

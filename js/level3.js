@@ -148,6 +148,14 @@ function createLevel3Phase1() {
       },
     ],
 
+    // Cobalt-alloy hypsometer arrays that display elevation readings when activated with [E]
+    hypsometerArrays: [
+      { id: "HA-01", label: "HA-01", x: 380, y: 240, elevation: -12, activated: false },
+      { id: "HA-02", label: "HA-02", x: 1050, y: 560, elevation: -48, activated: false },
+      { id: "HA-03", label: "HA-03", x: 460, y: 920, elevation: -96, activated: false },
+      { id: "HA-04", label: "HA-04", x: 690, y: 2040, elevation: -140, activated: false },
+    ],
+
     // Underground crimson fault-crystal obstacles
     hazards: [
       { x: 640, y: 610 - 24, w: 92, h: 24, damage: 25, kind: "fault_crystals" },
