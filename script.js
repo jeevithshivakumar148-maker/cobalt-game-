@@ -5,7 +5,7 @@
 // Shared constants for Level 1 · Phase 1 (Cobalt Mine Entrance)
 
 const WORLD = {
-  WIDTH: 4560,
+  WIDTH: 5260,
   HEIGHT: 720,
   GROUND_Y: 560,
   KILL_Y: 790,
@@ -199,6 +199,25 @@ class SoundEngine {
     this.playTone(440, 0.16, "sine", 0.16, 520, 0);
     this.playTone(660, 0.22, "sine", 0.16, 740, 0.07);
     this.playTone(880, 0.28, "triangle", 0.12, 990, 0.14);
+  }
+
+  playCobaltPickup(isRich = false) {
+    if (isRich) {
+      this.playTone(587.33, 0.14, "sine", 0.16, 659.25, 0);
+      this.playTone(880, 0.16, "triangle", 0.16, 987.77, 0.06);
+      this.playTone(1174.66, 0.24, "sine", 0.15, 1318.5, 0.12);
+      this.playTone(1567.98, 0.34, "triangle", 0.11, 1620, 0.19);
+    } else {
+      this.playTone(659.25, 0.11, "sine", 0.14, 783.99, 0);
+      this.playTone(1046.5, 0.2, "triangle", 0.12, 1174.66, 0.06);
+    }
+  }
+
+  playAllOreCollected() {
+    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+    notes.forEach((n, i) => {
+      this.playTone(n, 0.36, "triangle", 0.16, n * 1.01, i * 0.08);
+    });
   }
 
   playCheckpoint() {
@@ -507,9 +526,10 @@ function createLevel1Phase1() {
   const g = WORLD.GROUND_Y;
 
   return {
-    id: "lvl1-p1-p2",
-    name: "Level 1 · Phase 1 & 2 — Cobalt Mine",
+    id: "lvl1-p1-p3",
+    name: "Level 1 · Phases 1–3 — Cobalt Mine",
     phase2StartX: 2400,
+    phase3StartX: 4430,
     width: WORLD.WIDTH,
     height: WORLD.HEIGHT,
 
@@ -549,13 +569,15 @@ function createLevel1Phase1() {
       { x: 3688, y: g - 68, w: 50, h: 68, surface: "wood", kind: "crate" },
       { x: 3778, y: g - 38, w: 46, h: 38, surface: "wood", kind: "crate" },
 
-      // Finish deck after Gap C (Excavation Rift: 3845..4235) leading to Phase 3 bulkhead
-      { x: 4235, y: g, w: 340, h: 260, surface: "stone", kind: "ground" },
-      // Right boundary rock & Phase 3 bulkhead frame
-      { x: 4480, y: 0, w: 160, h: g + 40, surface: "stone", kind: "wall" },
+      // Finish deck of Phase 2 extending into Phase 3 Cobalt Vein Vault
+      { x: 4235, y: g, w: 1030, h: 260, surface: "stone", kind: "ground" },
+      // Raised obsidian ore dais inside Phase 3 Cobalt Vault
+      { x: 4800, y: g - 52, w: 220, h: 52, surface: "stone", kind: "ledge" },
+      // Right boundary rock & end-of-level bulkhead frame
+      { x: 5180, y: 0, w: 160, h: g + 40, surface: "stone", kind: "wall" },
 
       // Continuous rock ceiling once inside the mine (portal mouth is open on the left x < 340)
-      { x: 350, y: 0, w: 4220, h: 124, surface: "stone", kind: "ceiling" },
+      { x: 350, y: 0, w: 4920, h: 124, surface: "stone", kind: "ceiling" },
       // Sloped-look stepped stone arch right over the entrance mouth
       { x: 290, y: 0, w: 90, h: 166, surface: "stone", kind: "ceiling" },
       { x: 240, y: 0, w: 72, h: 118, surface: "stone", kind: "ceiling" },
@@ -648,6 +670,43 @@ function createLevel1Phase1() {
         pulse: 0,
         activationFlash: 0,
       },
+      {
+        id: "CP-03",
+        label: "Cobalt Vault",
+        x: 4520,
+        y: g,
+        active: false,
+        isStarting: false,
+        pulse: 0,
+        activationFlash: 0,
+      },
+    ],
+
+    // Collectible Cobalt Ores scattered across Phases 1, 2 & 3 (18 nodes = 30 total cobalt)
+    cobaltOres: [
+      // Phase 1 — Mine Entrance (8 nodes, 12 cobalt)
+      { id: "ore-1", x: 560, y: g - 34, baseY: g - 34, value: 1, collected: false, phase: 0.2 },
+      { id: "ore-2", x: 728, y: g - 140, baseY: g - 140, value: 1, collected: false, phase: 1.0 },
+      { id: "ore-3", x: 925, y: g - 84, baseY: g - 84, value: 1, collected: false, phase: 1.7 },
+      { id: "ore-4", x: 1125, y: g - 172, baseY: g - 172, value: 3, collected: false, phase: 2.3 },
+      { id: "ore-5", x: 1288, y: g - 122, baseY: g - 122, value: 1, collected: false, phase: 0.8 },
+      { id: "ore-6", x: 1548, y: g - 142, baseY: g - 142, value: 1, collected: false, phase: 2.9 },
+      { id: "ore-7", x: 1654, y: g - 94, baseY: g - 94, value: 1, collected: false, phase: 3.4 },
+      { id: "ore-8", x: 1980, y: g - 140, baseY: g - 140, value: 3, collected: false, phase: 1.5 },
+
+      // Phase 2 — Deep Gallery Platforms, Gaps & Obstacles (8 nodes, 12 cobalt)
+      { id: "ore-9", x: 2602, y: g - 80, baseY: g - 80, value: 1, collected: false, phase: 0.5 },
+      { id: "ore-10", x: 2745, y: g - 108, baseY: g - 108, value: 1, collected: false, phase: 1.9 },
+      { id: "ore-11", x: 2965, y: g - 158, baseY: g - 158, value: 3, collected: false, phase: 2.6 },
+      { id: "ore-12", x: 3235, y: g - 90, baseY: g - 90, value: 1, collected: false, phase: 3.8 },
+      { id: "ore-13", x: 3713, y: g - 106, baseY: g - 106, value: 1, collected: false, phase: 0.9 },
+      { id: "ore-14", x: 3975, y: g - 68, baseY: g - 68, value: 1, collected: false, phase: 1.4 },
+      { id: "ore-15", x: 4033, y: g - 208, baseY: g - 208, value: 3, collected: false, phase: 2.1 },
+      { id: "ore-16", x: 4330, y: g - 104, baseY: g - 104, value: 1, collected: false, phase: 3.0 },
+
+      // Phase 3 — Cobalt Vein Vault (2 rich nodes, 6 cobalt)
+      { id: "ore-17", x: 4700, y: g - 44, baseY: g - 44, value: 3, collected: false, phase: 0.6 },
+      { id: "ore-18", x: 4910, y: g - 98, baseY: g - 98, value: 3, collected: false, phase: 1.8 },
     ],
 
     // In-world hazards
@@ -714,6 +773,8 @@ function createLevel1Phase1() {
       { x: 3825, w: 22 },
       { x: 4255, w: 22 },
       { x: 4415, w: 22 },
+      { x: 4715, w: 22 },
+      { x: 5055, w: 22 },
     ],
 
     // Hanging oil lanterns with gentle pendulum sway
@@ -733,6 +794,8 @@ function createLevel1Phase1() {
       { x: 3836, y: 124, cordLen: 92, phase: 4.2, radius: 195 },
       { x: 4035, y: 124, cordLen: 74, phase: 2.6, radius: 210 },
       { x: 4266, y: 124, cordLen: 92, phase: 0.5, radius: 190 },
+      { x: 4726, y: 124, cordLen: 84, phase: 1.6, radius: 215 },
+      { x: 5066, y: 124, cordLen: 88, phase: 3.2, radius: 205 },
     ],
 
     // Decorative glowing cobalt ore crystal veins embedded in walls/ceiling/floor
@@ -752,6 +815,9 @@ function createLevel1Phase1() {
       { x: 3740, y: 124, scale: 1.05, angle: -0.08, onCeiling: true },
       { x: 4035, y: 124, scale: 1.15, angle: 0.1, onCeiling: true },
       { x: 4385, y: g, scale: 1.2, angle: -0.14, onCeiling: false },
+      { x: 4820, y: g - 52, scale: 1.35, angle: -0.16, onCeiling: false },
+      { x: 4995, y: g - 52, scale: 1.4, angle: 0.14, onCeiling: false },
+      { x: 4910, y: 124, scale: 1.35, angle: 0.05, onCeiling: true },
     ],
 
     // Hanging stalactites along ceiling
@@ -784,12 +850,14 @@ function createLevel1Phase1() {
       { x1: 1372, x2: 2664, y: g },
       { x1: 2824, x2: 3100, y: g },
       { x1: 3534, x2: 3840, y: g },
-      { x1: 4240, x2: 4460, y: g },
+      { x1: 4240, x2: 4780, y: g },
+      { x1: 5030, x2: 5165, y: g },
     ],
     minecarts: [
       { x: 710, y: g, loaded: true, angle: 0 },
       { x: 1790, y: g, loaded: true, angle: 0 },
       { x: 2875, y: g, loaded: false, angle: 0 },
+      { x: 4620, y: g, loaded: true, angle: 0 },
     ],
 
     // Signage & environmental storytelling props
@@ -800,26 +868,37 @@ function createLevel1Phase1() {
       { x: 2862, y: g, title: "LOW BEAM", sub: "CROUCH [S] / JUMP" },
       { x: 3560, y: g, title: "CAUTION", sub: "OBSTACLE RUN" },
       { x: 3826, y: g, title: "MOVING LIFT", sub: "GAP C CROSSING" },
+      { x: 4680, y: g, title: "COBALT VAULT", sub: "COLLECT ALL ORE" },
     ],
 
-    // Open transition archway between Phase 1 and Phase 2
-    phaseArch: {
-      x: 2395,
-      y: g - 178,
-      w: 58,
-      h: 178,
-      label: "PHASE 2",
-      sub: "DEEP GALLERY",
-    },
+    // Open transition archways between phases
+    phaseArches: [
+      {
+        x: 2395,
+        y: g - 178,
+        w: 58,
+        h: 178,
+        label: "PHASE 2",
+        sub: "DEEP GALLERY",
+      },
+      {
+        x: 4430,
+        y: g - 178,
+        w: 58,
+        h: 178,
+        label: "PHASE 3",
+        sub: "COBALT VAULT",
+      },
+    ],
 
-    // Sealed Phase 3 bulkhead door at far right
+    // Sealed end-of-level bulkhead door at far right
     exitGate: {
-      x: 4442,
+      x: 5142,
       y: g - 168,
       w: 52,
       h: 168,
-      label: "PHASE 3",
-      sub: "SEALED",
+      label: "LVL 1 END",
+      sub: "EXTRACTION",
     },
 
     // Player spawn directly beside the starting checkpoint inside the mine mouth
@@ -1365,12 +1444,16 @@ class GameRenderer {
       this._drawMovingPlatforms(ctx, level.movingPlatforms);
     }
 
-    // 12c. Open Phase 2 transition archway
-    if (level.phaseArch) {
+    // 12c. Open phase transition archways (Phase 2 & Phase 3)
+    if (level.phaseArches) {
+      for (const arch of level.phaseArches) {
+        this._drawPhaseArch(ctx, arch, time);
+      }
+    } else if (level.phaseArch) {
       this._drawPhaseArch(ctx, level.phaseArch, time);
     }
 
-    // 13. Sealed Phase 3 bulkhead exit gate
+    // 13. Sealed end-of-level bulkhead exit gate
     this._drawExitGate(ctx, level.exitGate, time);
 
     // 14. Hazards (unstable crimson fault crystals)
@@ -1382,6 +1465,15 @@ class GameRenderer {
     for (const p of level.pickups) {
       if (!p.collected) {
         this._drawHealPickup(ctx, p, time);
+      }
+    }
+
+    // 15b. Collectible Cobalt Ores
+    if (level.cobaltOres) {
+      for (const ore of level.cobaltOres) {
+        if (!ore.collected) {
+          this._drawCobaltOrePickup(ctx, ore, time);
+        }
       }
     }
 
@@ -1469,7 +1561,7 @@ class GameRenderer {
     // Mid-far rocky arches inside the cavern
     ctx.fillStyle = "#0e1622";
     const startX = 280 - camX * 0.35;
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < 20; i++) {
       const px = startX + i * 240;
       const py = 95 - camY * 0.25;
       ctx.beginPath();
@@ -1990,6 +2082,22 @@ class GameRenderer {
       ctx.strokeRect(h.x, h.y, h.w, h.h);
     }
 
+    // Collectible Cobalt Ore pickup radii (bright cyan circles)
+    if (level.cobaltOres) {
+      for (const ore of level.cobaltOres) {
+        if (ore.collected) continue;
+        const radius = ore.value > 1 ? 34 : 28;
+        ctx.strokeStyle = "rgba(139, 224, 255, 0.9)";
+        ctx.fillStyle = "rgba(63, 162, 255, 0.12)";
+        ctx.beginPath();
+        ctx.arc(ore.x, ore.baseY, radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#c4f0ff";
+        ctx.fillText(`ORE+${ore.value}`, ore.x - 16, ore.baseY - radius - 3);
+      }
+    }
+
     // Player collision AABB + grounded sensor strip
     ctx.strokeStyle = "#fff066";
     ctx.fillStyle = "rgba(255, 240, 102, 0.14)";
@@ -2078,6 +2186,89 @@ class GameRenderer {
       ctx.closePath();
       ctx.fill();
     }
+  }
+
+  _drawCobaltOrePickup(ctx, ore, time) {
+    const isRich = ore.value > 1;
+    const bob = Math.sin(time * (isRich ? 2.8 : 3.4) + ore.phase) * (isRich ? 6 : 4.5);
+    const py = ore.baseY + bob;
+    const pulse = 0.78 + Math.sin(time * 4.2 + ore.phase * 2) * 0.22;
+
+    ctx.save();
+    ctx.translate(ore.x, py);
+
+    // Outer radiant cobalt glow
+    const glowR = isRich ? 46 : 32;
+    const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, glowR);
+    glow.addColorStop(0, `rgba(122, 211, 255, ${(isRich ? 0.68 : 0.52) * pulse})`);
+    glow.addColorStop(0.5, `rgba(63, 162, 255, ${(isRich ? 0.26 : 0.16) * pulse})`);
+    glow.addColorStop(1, "rgba(63, 162, 255, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, 0, glowR, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (isRich) {
+      // Rich triple-shard cobalt ore cluster (+3)
+      const shards = [
+        { ox: -10, oy: 3, h: 20, w: 9, tilt: -0.34 },
+        { ox: 0, oy: -2, h: 29, w: 12, tilt: 0 },
+        { ox: 10, oy: 4, h: 19, w: 9, tilt: 0.34 },
+      ];
+      for (const s of shards) {
+        ctx.save();
+        ctx.translate(s.ox, s.oy + 10);
+        ctx.rotate(s.tilt);
+        const grad = ctx.createLinearGradient(0, 0, 0, -s.h);
+        grad.addColorStop(0, PALETTE.cobaltDeep);
+        grad.addColorStop(0.55, PALETTE.cobalt);
+        grad.addColorStop(1, "#e8faff");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(-s.w * 0.5, 0);
+        ctx.lineTo(-s.w * 0.4, -s.h * 0.68);
+        ctx.lineTo(0, -s.h);
+        ctx.lineTo(s.w * 0.4, -s.h * 0.68);
+        ctx.lineTo(s.w * 0.5, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      // Subtle value tag
+      ctx.textAlign = "center";
+      ctx.font = '700 9px ui-monospace, "Cascadia Mono", Consolas, monospace';
+      ctx.fillStyle = "#dcf6ff";
+      ctx.fillText(`+${ore.value}`, 0, -24);
+    } else {
+      // Single faceted cobalt crystal chunk (+1)
+      ctx.rotate(Math.sin(time * 2.1 + ore.phase) * 0.16);
+      const grad = ctx.createLinearGradient(0, -14, 0, 14);
+      grad.addColorStop(0, "#d8f6ff");
+      grad.addColorStop(0.45, PALETTE.cobaltBright);
+      grad.addColorStop(1, PALETTE.cobaltDeep);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(0, -14);
+      ctx.lineTo(10, -4);
+      ctx.lineTo(7, 11);
+      ctx.lineTo(0, 14);
+      ctx.lineTo(-7, 11);
+      ctx.lineTo(-10, -4);
+      ctx.closePath();
+      ctx.fill();
+
+      // Inner crystal highlight facet
+      ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+      ctx.beginPath();
+      ctx.moveTo(0, -11);
+      ctx.lineTo(4, -3);
+      ctx.lineTo(0, 7);
+      ctx.lineTo(-4, -3);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.restore();
   }
 
   _drawHealPickup(ctx, p, time) {
@@ -2446,11 +2637,14 @@ class CobaltGame {
     this.player = new Player(this.level.spawn.x, this.level.spawn.y);
     this.player.resetAt(this.activeCheckpoint);
 
-    this.particles.seedAmbientMotes(this.level.width, this.level.height, 140);
+    this.particles.seedAmbientMotes(this.level.width, this.level.height, 165);
 
     this.started = false;
     this.showHitboxes = false;
     this.currentPhase = 1;
+    this.cobalt = 0;
+    this.totalCobalt = this._computeTotalCobalt();
+    this.allOreToastShown = false;
     this.time = 0;
     this.hitstopTimer = 0;
     this.screenShake = 0;
@@ -2597,6 +2791,18 @@ class CobaltGame {
         }
       }
 
+      // Check collectible Cobalt Ores (update player resource counter!)
+      if (this.level.cobaltOres) {
+        for (const ore of this.level.cobaltOres) {
+          if (ore.collected) continue;
+          const radius = ore.value > 1 ? 36 : 30;
+          const dist = Math.hypot(this.player.centerX - ore.x, this.player.centerY - ore.baseY);
+          if (dist < radius) {
+            this.collectOre(ore);
+          }
+        }
+      }
+
       // Checkpoints: auto-activate when walking across OR manual re-sync with E
       for (const cp of this.level.checkpoints) {
         const dist = Math.hypot(this.player.centerX - cp.x, this.player.bottom - cp.y);
@@ -2607,13 +2813,17 @@ class CobaltGame {
         }
       }
 
-      // Dynamic Phase 1 / Phase 2 banner transition
-      const nextPhase = this.player.centerX >= (this.level.phase2StartX || 2400) ? 2 : 1;
+      // Dynamic Phase 1 / Phase 2 / Phase 3 banner transition
+      const p3x = this.level.phase3StartX || 4430;
+      const p2x = this.level.phase2StartX || 2400;
+      const nextPhase = this.player.centerX >= p3x ? 3 : this.player.centerX >= p2x ? 2 : 1;
       if (nextPhase !== this.currentPhase) {
         this.currentPhase = nextPhase;
         if (this.ui.onPhaseChange) this.ui.onPhaseChange(nextPhase);
         if (nextPhase === 2 && this.ui.onToast) {
           this.ui.onToast("PHASE 2 · DEEP GALLERY", "info");
+        } else if (nextPhase === 3 && this.ui.onToast) {
+          this.ui.onToast("PHASE 3 · COBALT VAULT", "info");
         }
       }
     }
@@ -2679,10 +2889,63 @@ class CobaltGame {
     this._emitHud();
   }
 
+  _computeTotalCobalt() {
+    if (!this.level.cobaltOres) return 0;
+    return this.level.cobaltOres.reduce((sum, o) => sum + o.value, 0);
+  }
+
+  collectOre(ore) {
+    if (ore.collected) return false;
+    ore.collected = true;
+    const isRich = ore.value > 1;
+    this.cobalt += ore.value;
+
+    this.sound.playCobaltPickup(isRich);
+    this.particles.spawnBurst(ore.x, ore.baseY, isRich ? 24 : 14, isRich ? "#b8f2ff" : "#5cc4ff", isRich ? 190 : 145, 55);
+    this.particles.spawnRing(ore.x, ore.baseY, isRich ? "#9beeff" : "#3fa2ff", 8, isRich ? 72 : 48, 0.45);
+    this.particles.spawnFloatingText(
+      ore.x,
+      ore.baseY - 16,
+      `+${ore.value} COBALT`,
+      isRich ? "#e2fbff" : "#8be0ff"
+    );
+
+    if (this.ui.onOreCollected) {
+      this.ui.onOreCollected(this.cobalt, this.totalCobalt, ore.value);
+    }
+
+    if (this.cobalt >= this.totalCobalt && !this.allOreToastShown) {
+      this.allOreToastShown = true;
+      this.sound.playAllOreCollected();
+      if (this.ui.onToast) this.ui.onToast(`ALL COBALT ORE COLLECTED (${this.cobalt}/${this.totalCobalt})!`, "heal");
+    } else if (isRich && this.ui.onToast) {
+      this.ui.onToast(`RICH COBALT CLUSTER +${ore.value}`, "info");
+    }
+
+    this._emitHud();
+    return true;
+  }
+
+  goToPhase3() {
+    this.sound.unlock();
+    if (!this.started) this.start();
+    const cp3 = this.level.checkpoints[2];
+    if (!cp3) return;
+    this.activateCheckpoint(cp3);
+    this.player.resetAt(cp3);
+    this.currentPhase = 3;
+    if (this.ui.onPhaseChange) this.ui.onPhaseChange(3);
+    this._snapCamera();
+    this._emitHud();
+  }
+
   resetPhase() {
     this.level = createLevel1Phase1();
     this.activeCheckpoint = this.level.checkpoints[0];
     this.currentPhase = 1;
+    this.cobalt = 0;
+    this.totalCobalt = this._computeTotalCobalt();
+    this.allOreToastShown = false;
     if (this.ui.onPhaseChange) this.ui.onPhaseChange(1);
     this.respawnAtCheckpoint("LEVEL RESET · CP-01 ACTIVE");
   }
@@ -2760,7 +3023,7 @@ class CobaltGame {
     if (!this.ui.onHudUpdate) return;
     const x = Math.round(this.player.centerX);
     const y = Math.round(this.player.bottom);
-    const key = `${this.player.hp}|${this.activeCheckpoint.id}|${x}|${y}|${this.player.state}|${this.player.lastCollision}|${this.currentPhase}`;
+    const key = `${this.player.hp}|${this.activeCheckpoint.id}|${x}|${y}|${this.player.state}|${this.player.lastCollision}|${this.currentPhase}|${this.cobalt}`;
     if (this._lastHudKey === key) return;
     this._lastHudKey = key;
     this.ui.onHudUpdate({
@@ -2772,6 +3035,8 @@ class CobaltGame {
       state: this.player.state,
       collision: this.player.lastCollision,
       phase: this.currentPhase,
+      cobalt: this.cobalt,
+      totalCobalt: this.totalCobalt,
     });
   }
 
@@ -2812,6 +3077,10 @@ const hpBarDamage = document.getElementById("hp-bar-damage");
 const hpProgressbar = document.getElementById("hp-progressbar");
 const hpPips = document.getElementById("hp-pips");
 const cpLabel = document.getElementById("checkpoint-label");
+const orePanel = document.getElementById("ore-panel");
+const oreCount = document.getElementById("ore-count");
+const oreBarFill = document.getElementById("ore-bar-fill");
+const oreProgressbar = document.getElementById("ore-progressbar");
 const stageKicker = document.getElementById("stage-kicker");
 const stageTitle = document.getElementById("stage-title");
 const debugPanel = document.getElementById("debug-panel");
@@ -2834,6 +3103,7 @@ for (let i = 0; i < PIP_COUNT; i++) {
 }
 
 let toastTimer = null;
+let orePopTimer = null;
 function showToast(message, kind = "info") {
   toastEl.textContent = message;
   toastEl.className = "toast";
@@ -2861,7 +3131,10 @@ const game = new CobaltGame(canvas, {
     }
   },
   onPhaseChange: (phase) => {
-    if (phase === 2) {
+    if (phase === 3) {
+      stageKicker.textContent = "LEVEL 1 · PHASE 3";
+      stageTitle.textContent = "COBALT VEIN VAULT";
+    } else if (phase === 2) {
       stageKicker.textContent = "LEVEL 1 · PHASE 2";
       stageTitle.textContent = "PLATFORMS & OBSTACLES";
     } else {
@@ -2869,7 +3142,15 @@ const game = new CobaltGame(canvas, {
       stageTitle.textContent = "THE COBALT ENTRANCE";
     }
   },
-  onHudUpdate: ({ hp, maxHp, checkpoint, x, y, state, collision }) => {
+  onOreCollected: () => {
+    orePanel.classList.remove("pop");
+    // Trigger CSS pop bounce cleanly
+    void orePanel.offsetWidth;
+    orePanel.classList.add("pop");
+    clearTimeout(orePopTimer);
+    orePopTimer = setTimeout(() => orePanel.classList.remove("pop"), 220);
+  },
+  onHudUpdate: ({ hp, maxHp, checkpoint, x, y, state, collision, cobalt, totalCobalt }) => {
     const pct = Math.max(0, Math.min(100, (hp / maxHp) * 100));
     hpText.textContent = `${hp} / ${maxHp}`;
     hpBarFill.style.width = `${pct}%`;
@@ -2888,7 +3169,16 @@ const game = new CobaltGame(canvas, {
     if (checkpoint) {
       cpLabel.textContent = `${checkpoint.id} · ${checkpoint.label.toUpperCase()} ACTIVE`;
     }
-    dbgMeta.textContent = `POS ${x}, ${y} · ${state} · COL ${collision || "none"}`;
+    const total = totalCobalt || 30;
+    const current = cobalt || 0;
+    const orePct = Math.max(0, Math.min(100, (current / total) * 100));
+    oreCount.textContent = `${current} / ${total}`;
+    oreBarFill.style.width = `${orePct}%`;
+    oreProgressbar.setAttribute("aria-valuemax", String(total));
+    oreProgressbar.setAttribute("aria-valuenow", String(current));
+    orePanel.classList.toggle("complete", current >= total && total > 0);
+
+    dbgMeta.textContent = `POS ${x}, ${y} · ${state} · COL ${collision || "none"} · ORE ${current}/${total}`;
   },
   onToggleAudioShortcut: () => toggleAudio(),
   onToggleDebugShortcut: () => toggleDebug(),
@@ -2926,6 +3216,7 @@ document.getElementById("dbg-heal-25").addEventListener("click", () => game.test
 document.getElementById("dbg-kill").addEventListener("click", () => game.testDamage(100));
 document.getElementById("dbg-reset").addEventListener("click", () => game.resetPhase());
 document.getElementById("dbg-p2").addEventListener("click", () => game.goToPhase2());
+document.getElementById("dbg-p3").addEventListener("click", () => game.goToPhase3());
 btnHitboxes.addEventListener("click", toggleHitboxes);
 
 // Start the live animation loop immediately so the mine entrance glows behind the overlay

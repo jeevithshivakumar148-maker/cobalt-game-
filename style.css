@@ -194,6 +194,82 @@ body {
   animation: pulseDot 2s ease-in-out infinite;
 }
 
+.ore-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: fit-content;
+  min-width: 176px;
+  padding: 7px 11px;
+  border-radius: 8px;
+  background: var(--panel-bg);
+  border: 1px solid rgba(122, 211, 255, 0.36);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  transition: transform 140ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.ore-panel.pop {
+  transform: scale(1.06);
+  border-color: var(--cobalt-bright);
+  box-shadow: 0 0 20px rgba(122, 211, 255, 0.45);
+}
+
+.ore-panel.complete {
+  border-color: rgba(62, 226, 168, 0.72);
+  box-shadow: 0 0 22px rgba(62, 226, 168, 0.35);
+}
+
+.ore-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ore-icon {
+  width: 16px;
+  height: 16px;
+  filter: drop-shadow(0 0 6px rgba(63, 162, 255, 0.75));
+}
+
+.ore-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--text-dim);
+}
+
+.ore-value {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cobalt-bright);
+}
+
+.ore-panel.complete .ore-value {
+  color: var(--hp-high);
+}
+
+.ore-bar-track {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+}
+
+.ore-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #1b6fe0, var(--cobalt-bright));
+  box-shadow: 0 0 10px rgba(122, 211, 255, 0.55);
+  transition: width 220ms ease-out;
+}
+
+.ore-panel.complete .ore-bar-fill {
+  background: linear-gradient(90deg, #21b88a, var(--hp-high));
+}
+
 @keyframes pulseDot {
   0%, 100% { opacity: 0.7; transform: scale(0.95); }
   50% { opacity: 1; transform: scale(1.25); }
