@@ -24,6 +24,11 @@ const tubesPanel = document.getElementById("tubes-panel");
 const tubesCount = document.getElementById("tubes-count");
 const tubesChips = document.getElementById("tubes-chips");
 const tubesStatus = document.getElementById("tubes-status");
+const chutesPanel = document.getElementById("chutes-panel");
+const chuteACount = document.getElementById("chute-a-count");
+const chuteAFill = document.getElementById("chute-a-fill");
+const chuteBCount = document.getElementById("chute-b-count");
+const chuteBFill = document.getElementById("chute-b-fill");
 const completeOverlay = document.getElementById("complete-overlay");
 const statCobalt = document.getElementById("stat-cobalt");
 const statTarget = document.getElementById("stat-target");
@@ -153,7 +158,7 @@ const game = new CobaltGame(canvas, {
     clearTimeout(tubesPopTimer);
     tubesPopTimer = setTimeout(() => tubesPanel.classList.remove("pop"), 220);
   },
-  onHudUpdate: ({ hp, maxHp, checkpoint, x, y, state, collision, levelNumber, cobalt, totalCobalt, targetCobalt, objectiveComplete, barometricTubes, challengeTimer, challengeMistakes, calibrationComplete }) => {
+  onHudUpdate: ({ hp, maxHp, checkpoint, x, y, state, collision, levelNumber, cobalt, totalCobalt, targetCobalt, objectiveComplete, barometricTubes, outputChutes, challengeTimer, challengeMistakes, calibrationComplete }) => {
     const pct = Math.max(0, Math.min(100, (hp / maxHp) * 100));
     hpText.textContent = `${hp} / ${maxHp}`;
     hpBarFill.style.width = `${pct}%`;
@@ -217,6 +222,17 @@ const game = new CobaltGame(canvas, {
       });
     } else {
       tubesPanel.classList.add("hidden");
+    }
+
+    if (levelNumber === 4 && outputChutes && outputChutes.length >= 2) {
+      chutesPanel.classList.remove("hidden");
+      const [a, b] = outputChutes;
+      chuteACount.textContent = `${a.deposited} / ${a.capacity}`;
+      chuteAFill.style.width = `${Math.min(100, (a.deposited / a.capacity) * 100)}%`;
+      chuteBCount.textContent = `${b.deposited} / ${b.capacity}`;
+      chuteBFill.style.width = `${Math.min(100, (b.deposited / b.capacity) * 100)}%`;
+    } else {
+      chutesPanel.classList.add("hidden");
     }
 
     dbgMeta.textContent = `POS ${x}, ${y} · ${state} · COL ${collision || "none"} · ORE ${current}/${total}`;

@@ -960,7 +960,10 @@ class CobaltGame {
     const tubeState = this.level.barometricTubes
       ? this.level.barometricTubes.map((t) => (t.activated ? "1" : "0")).join("")
       : "";
-    const key = `${this.player.hp}|${this.activeCheckpoint.id}|${x}|${y}|${this.player.state}|${this.player.lastCollision}|${this.currentPhase}|${this.cobalt}|${this.objectiveComplete}|${this.level.levelNumber || 1}|${tubeState}`;
+    const chuteState = this.level.outputChutes
+      ? this.level.outputChutes.map((c) => c.deposited).join(":")
+      : "";
+    const key = `${this.player.hp}|${this.activeCheckpoint.id}|${x}|${y}|${this.player.state}|${this.player.lastCollision}|${this.currentPhase}|${this.cobalt}|${this.objectiveComplete}|${this.level.levelNumber || 1}|${tubeState}|${chuteState}`;
     if (this._lastHudKey === key) return;
     this._lastHudKey = key;
     this.ui.onHudUpdate({
@@ -978,6 +981,7 @@ class CobaltGame {
       targetCobalt: this.targetCobalt,
       objectiveComplete: this.objectiveComplete,
       barometricTubes: this.level.barometricTubes || null,
+      outputChutes: this.level.outputChutes || null,
       challengeTimer: this.challengeTimer,
       challengeMistakes: this.challengeMistakes,
       calibrationComplete: this.calibrationComplete,
