@@ -83,9 +83,12 @@ const game = new CobaltGame(canvas, {
   },
   onPhaseChange: (phase, levelNumber = 1) => {
     if (levelNumber === 2) {
-      if (phase >= 3) {
+      if (phase >= 4) {
+        stageKicker.textContent = "LEVEL 2 · PHASE 4";
+        stageTitle.textContent = "CALIBRATION COMPLETE";
+      } else if (phase >= 3) {
         stageKicker.textContent = "LEVEL 2 · PHASE 3";
-        stageTitle.textContent = "PRESSURE CALIBRATED";
+        stageTitle.textContent = "CALIBRATION CHALLENGE";
       } else if (phase >= 2) {
         stageKicker.textContent = "LEVEL 2 · PHASE 2";
         stageTitle.textContent = "BAROMETRIC ACTIVATION";
@@ -133,7 +136,7 @@ const game = new CobaltGame(canvas, {
     clearTimeout(tubesPopTimer);
     tubesPopTimer = setTimeout(() => tubesPanel.classList.remove("pop"), 220);
   },
-  onHudUpdate: ({ hp, maxHp, checkpoint, x, y, state, collision, levelNumber, cobalt, totalCobalt, targetCobalt, objectiveComplete, barometricTubes }) => {
+  onHudUpdate: ({ hp, maxHp, checkpoint, x, y, state, collision, levelNumber, cobalt, totalCobalt, targetCobalt, objectiveComplete, barometricTubes, challengeTimer, challengeMistakes, calibrationComplete }) => {
     const pct = Math.max(0, Math.min(100, (hp / maxHp) * 100));
     hpText.textContent = `${hp} / ${maxHp}`;
     hpBarFill.style.width = `${pct}%`;
@@ -175,10 +178,12 @@ const game = new CobaltGame(canvas, {
       const activeCount = barometricTubes.filter((t) => t.activated).length;
       const totalTubes = barometricTubes.length;
       tubesCount.textContent = `${activeCount} / ${totalTubes}`;
-      tubesPanel.classList.toggle("complete", activeCount >= totalTubes);
-      tubesStatus.textContent = activeCount >= totalTubes
-        ? "ALL TUBES ONLINE & STABLE"
-        : `APPROACH TUBE · PRESS [E] (${totalTubes - activeCount} LEFT)`;
+      tubesPanel.classList.toggle("complete", Boolean(calibrationComplete) || activeCount >= totalTubes);
+      const tLeft = Math.ceil(challengeTimer || 0);
+      const faults = challengeMistakes || 0;
+      tubesStatus.textContent = calibrationComplete || activeCount >= totalTubes
+        ? "CALIBRATION COMPLETE · AIRLOCK OPEN!"
+        : `TIME ${tLeft}s · FAULTS ${faults}/3 · PRESS [E]`;
       if (tubesChips.children.length !== totalTubes) {
         tubesChips.innerHTML = "";
         for (const t of barometricTubes) {

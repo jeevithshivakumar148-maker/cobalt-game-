@@ -8,8 +8,12 @@ function createLevel2Phase1() {
     id: "lvl2-p1",
     levelNumber: 2,
     theme: "chamber",
-    name: "Level 2 · Phase 1 — Barometric Chamber",
+    name: "Level 2 · Barometric Chamber",
     targetCobalt: 10,
+    calibrationChallenge: {
+      timeLimit: 75,
+      mistakesAllowed: 3,
+    },
     width: chamberW,
     height: WORLD.HEIGHT,
 

@@ -29,6 +29,9 @@ class CobaltGame {
     this.runElapsed = 0;
     this._exitLockToastCooldown = 0;
     this.allOreToastShown = false;
+    this.challengeTimer = 75;
+    this.challengeMistakes = 0;
+    this.calibrationComplete = false;
     this.time = 0;
     this.hitstopTimer = 0;
     this.screenShake = 0;
@@ -115,6 +118,19 @@ class CobaltGame {
     }
 
     this.runElapsed += dt;
+    if (this.level.levelNumber === 2 && !this.calibrationComplete && this.level.calibrationChallenge) {
+      this.challengeTimer = Math.max(0, this.challengeTimer - dt);
+      if (this.challengeTimer === 0 && !this.player.dead) {
+        this.player.applyDamage(20, this.player.centerX, {
+          onDamage: (dmg, hp) => this._onPlayerDamage(dmg, hp),
+          onDefeat: () => this._onPlayerDefeat(),
+        });
+        this.challengeTimer = this.level.calibrationChallenge.timeLimit;
+        if (this.ui.onToast) {
+          this.ui.onToast("PRESSURE SURGE · TIMER RESET!", "warn");
+        }
+      }
+    }
     if (this._exitLockToastCooldown > 0) {
       this._exitLockToastCooldown = Math.max(0, this._exitLockToastCooldown - dt);
     }
@@ -366,15 +382,30 @@ class CobaltGame {
       const dir = tube.pressure < minT ? "LOW · USE DRILL/CONSOLE" : "HIGH · USE VALVE/CONSOLE";
       this.sound.playExitLocked();
       this.screenShake = Math.max(this.screenShake, 0.25);
+      this.challengeMistakes += 1;
+      const maxMistakes = (this.level.calibrationChallenge && this.level.calibrationChallenge.mistakesAllowed) || 3;
       this.particles.spawnFloatingText(
         tube.x,
         tube.bottomY - 128,
         `${tube.pressure.toFixed(2)} BAR OUT OF RANGE`,
         "#ff9e8f"
       );
-      if (this.ui.onToast) {
-        this.ui.onToast(`${tube.label} ${dir} (${minT.toFixed(2)}–${maxT.toFixed(2)})`, "warn");
+      if (this.challengeMistakes >= maxMistakes) {
+        this.challengeMistakes = 0;
+        this.player.applyDamage(15, tube.x, {
+          onDamage: (dmg, hp) => this._onPlayerDamage(dmg, hp),
+          onDefeat: () => this._onPlayerDefeat(),
+        });
+        if (this.ui.onToast) {
+          this.ui.onToast("CALIBRATION FAULT · -15 HP SURGE!", "warn");
+        }
+      } else if (this.ui.onToast) {
+        this.ui.onToast(
+          `${tube.label} ${dir} (${this.challengeMistakes}/${maxMistakes} faults)`,
+          "warn"
+        );
       }
+      this._emitHud();
       return false;
     }
 
@@ -385,11 +416,16 @@ class CobaltGame {
     const allDone = activeCount >= total;
 
     if (this.level.levelNumber === 2) {
-      this.currentPhase = allDone ? 3 : 2;
+      this.currentPhase = allDone ? 4 : activeCount >= 1 ? 3 : 2;
       if (this.ui.onPhaseChange) this.ui.onPhaseChange(this.currentPhase, 2);
     }
 
-    this.sound.playTubeActivate(allDone);
+    if (allDone && !this.calibrationComplete) {
+      this.calibrationComplete = true;
+      this.sound.playLevelComplete();
+    } else {
+      this.sound.playTubeActivate(allDone);
+    }
     this.particles.spawnRing(tube.x, tube.bottomY - 96, "#3ee2a8", 12, 84, 0.58);
     this.particles.spawnBurst(tube.x, tube.bottomY - 96, 18, "#8be0ff", 155, 45);
     this.particles.spawnFloatingText(tube.x, tube.bottomY - 128, `${tube.label} ONLINE`, "#96ffda");
@@ -668,6 +704,9 @@ class CobaltGame {
     this.runElapsed = 0;
     this._exitLockToastCooldown = 0;
     this.allOreToastShown = false;
+    this.challengeTimer = (this.level.calibrationChallenge && this.level.calibrationChallenge.timeLimit) || 75;
+    this.challengeMistakes = 0;
+    this.calibrationComplete = false;
     this.particles.seedAmbientMotes(this.level.width, this.level.height, 96);
     this.player.resetAt(this.activeCheckpoint);
     this._snapCamera();
@@ -791,6 +830,9 @@ class CobaltGame {
       targetCobalt: this.targetCobalt,
       objectiveComplete: this.objectiveComplete,
       barometricTubes: this.level.barometricTubes || null,
+      challengeTimer: this.challengeTimer,
+      challengeMistakes: this.challengeMistakes,
+      calibrationComplete: this.calibrationComplete,
     });
   }
 
@@ -804,7 +846,7 @@ class CobaltGame {
       screenShake: this.screenShake,
       activeCheckpoint: this.activeCheckpoint,
       showHitboxes: this.showHitboxes,
-      objectiveComplete: this.objectiveComplete,
+      objectiveComplete: this.level.levelNumber === 2 ? this.calibrationComplete : this.objectiveComplete,
       cobalt: this.cobalt,
       targetCobalt: this.targetCobalt,
     });
