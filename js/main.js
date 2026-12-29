@@ -88,8 +88,16 @@ const game = new CobaltGame(canvas, {
   },
   onPhaseChange: (phase, levelNumber = 1) => {
     if (levelNumber === 5) {
-      stageKicker.textContent = phase >= 2 ? "LEVEL 5 · PHASE 2" : "LEVEL 5 · PHASE 1";
-      stageTitle.textContent = phase >= 2 ? "CORE RECONNECTION" : "DEEPEST CHAMBER";
+      if (phase >= 3) {
+        stageKicker.textContent = "LEVEL 5 · PHASE 3";
+        stageTitle.textContent = "COMBINED CHALLENGE";
+      } else if (phase >= 2) {
+        stageKicker.textContent = "LEVEL 5 · PHASE 2";
+        stageTitle.textContent = "CORE RECONNECTION";
+      } else {
+        stageKicker.textContent = "LEVEL 5 · PHASE 1";
+        stageTitle.textContent = "DEEPEST CHAMBER";
+      }
     } else if (levelNumber === 4) {
       if (phase >= 4) {
         stageKicker.textContent = "LEVEL 4 · PHASE 4";

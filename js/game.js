@@ -123,13 +123,40 @@ class CobaltGame {
     if (this.level.levelNumber === 5) {
       const tubesOk = this.level.barometricTubes && this.level.barometricTubes.every((t) => t.activated);
       const hypsOk = this.level.hypsometerArrays && this.level.hypsometerArrays.every((h) => h.activated);
-      const chutesOk = this.level.outputChutes && this.level.outputChutes.every((c) => c.deposited >= 1);
-      if (tubesOk && hypsOk && chutesOk && !this.objectiveComplete) {
+      const chutes = this.level.outputChutes || [];
+      const chutesBalanced =
+        chutes.length >= 2 &&
+        chutes[0].deposited >= 1 &&
+        chutes[1].deposited >= 1 &&
+        Math.abs(chutes[0].deposited - chutes[1].deposited) <= 2;
+
+      // Combined magnetic ore tremors inside Level 5
+      if (!this.levelCompleted) {
+        if (this.tremorActive > 0) {
+          this.tremorActive = Math.max(0, this.tremorActive - dt);
+          this.screenShake = Math.max(this.screenShake, 0.4);
+          const dir = 1130 >= this.player.centerX ? 1 : -1;
+          this.player.x += dir * 64 * dt;
+        } else {
+          this.tremorCooldown -= dt;
+          if (this.tremorCooldown <= 0) {
+            this.tremorCooldown = 11;
+            this.tremorActive = 2.0;
+            this.sound.playDrillStart();
+            if (this.ui.onPhaseChange) this.ui.onPhaseChange(3, 5);
+            if (this.ui.onToast) {
+              this.ui.onToast("CORE MAGNETIC TREMOR · STABILIZE ALL SYSTEMS!", "warn");
+            }
+          }
+        }
+      }
+
+      if (tubesOk && hypsOk && chutesBalanced && !this.objectiveComplete) {
         this.objectiveComplete = true;
         this.sound.playLevelComplete();
-        if (this.ui.onPhaseChange) this.ui.onPhaseChange(2, 5);
+        if (this.ui.onPhaseChange) this.ui.onPhaseChange(3, 5);
         if (this.ui.onToast) {
-          this.ui.onToast("ALL CORE SYSTEMS RECONNECTED · EXIT UNLOCKED!", "heal");
+          this.ui.onToast("CORE CHALLENGE COMPLETE · EXIT UNLOCKED!", "heal");
         }
       }
     }
