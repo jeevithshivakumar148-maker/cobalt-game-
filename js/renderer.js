@@ -117,6 +117,14 @@ class GameRenderer {
     // 10. Solid rock terrain, pillars, floating slabs, beams & crates
     this._drawSolids(ctx, level.solids, level.stalactites);
 
+    // 10d. Two competing output chutes (Level 4 Phase 1)
+    if (level.outputChutes) {
+      for (const chute of level.outputChutes) {
+        const dist = Math.hypot(player.centerX - chute.x, player.bottom - chute.y);
+        this._drawOutputChute(ctx, chute, dist < 90 && !player.dead, time);
+      }
+    }
+
     // 10c. Cobalt-alloy hypsometer arrays (Level 3 Phase 3)
     if (level.hypsometerArrays) {
       for (const ha of level.hypsometerArrays) {
@@ -1767,6 +1775,73 @@ class GameRenderer {
       ctx.arc(startX + i * gap, y, 3.2, 0, Math.PI * 2);
       ctx.fill();
     }
+  }
+
+  _drawOutputChute(ctx, chute, showPrompt, time) {
+    const x = chute.x;
+    const y = chute.y;
+    const ratio = Math.max(0, Math.min(1, chute.deposited / chute.capacity));
+    const pulse = 0.72 + Math.sin(time * 3.0) * 0.25;
+
+    ctx.save();
+    ctx.translate(x, y);
+
+    // Tall vertical chute shaft connecting to ceiling
+    ctx.fillStyle = "#182230";
+    ctx.fillRect(-38, -448, 76, 360);
+    ctx.fillStyle = "#2b3b50";
+    ctx.fillRect(-30, -448, 60, 360);
+
+    // Glowing vertical fill gauge bar
+    const gH = 220;
+    const gTop = -340;
+    ctx.fillStyle = "rgba(8, 14, 24, 0.85)";
+    ctx.fillRect(-10, gTop, 20, gH);
+    const fillH = gH * ratio;
+    ctx.fillStyle = chute.color;
+    ctx.fillRect(-8, gTop + gH - fillH, 16, fillH);
+
+    // Flared intake hopper at player height
+    ctx.fillStyle = "#222f40";
+    ctx.beginPath();
+    ctx.moveTo(-58, -96);
+    ctx.lineTo(58, -96);
+    ctx.lineTo(40, -14);
+    ctx.lineTo(-40, -14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = chute.glow;
+    ctx.lineWidth = 2;
+    ctx.globalAlpha = 0.65 * pulse;
+    ctx.strokeRect(-52, -92, 104, 8);
+    ctx.globalAlpha = 1;
+
+    // Base plate
+    ctx.fillStyle = "#111924";
+    ctx.fillRect(-46, -14, 92, 14);
+
+    // Header plate
+    ctx.textAlign = "center";
+    ctx.font = '700 10px ui-monospace, "Cascadia Mono", Consolas, monospace';
+    ctx.fillStyle = chute.glow;
+    ctx.fillText(chute.label, 0, -124);
+    ctx.font = '700 12px ui-monospace, "Cascadia Mono", Consolas, monospace';
+    ctx.fillStyle = "#f2f7ff";
+    ctx.fillText(`${chute.deposited} / ${chute.capacity}`, 0, -108);
+
+    if (showPrompt) {
+      const txt = `[E] FEED ${chute.short}`;
+      ctx.fillStyle = "rgba(8, 15, 25, 0.92)";
+      ctx.strokeStyle = chute.color;
+      ctx.lineWidth = 1.4;
+      ctx.fillRect(-62, -162, 124, 24);
+      ctx.strokeRect(-62, -162, 124, 24);
+      ctx.fillStyle = chute.glow;
+      ctx.font = '700 10px ui-monospace, "Cascadia Mono", Consolas, monospace';
+      ctx.fillText(txt, 0, -146);
+    }
+
+    ctx.restore();
   }
 
   _drawHypsometerArray(ctx, ha, showPrompt, time) {

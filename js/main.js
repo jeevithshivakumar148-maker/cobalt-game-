@@ -82,7 +82,10 @@ const game = new CobaltGame(canvas, {
     }
   },
   onPhaseChange: (phase, levelNumber = 1) => {
-    if (levelNumber === 3) {
+    if (levelNumber === 4) {
+      stageKicker.textContent = "LEVEL 4 · PHASE 1";
+      stageTitle.textContent = "COMPETING CHUTES";
+    } else if (levelNumber === 3) {
       if (phase >= 4) {
         stageKicker.textContent = "LEVEL 3 · PHASE 4";
         stageTitle.textContent = "SHAFT COMPLETED";
@@ -272,6 +275,9 @@ document.getElementById("dbg-level2").addEventListener("click", () => {
 });
 document.getElementById("dbg-level3").addEventListener("click", () => {
   game.loadLevel3();
+});
+document.getElementById("dbg-level4").addEventListener("click", () => {
+  game.loadLevel4();
 });
 btnHitboxes.addEventListener("click", toggleHitboxes);
 
