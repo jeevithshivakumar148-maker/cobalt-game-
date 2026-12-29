@@ -76,8 +76,11 @@ const game = new CobaltGame(canvas, {
       respawnOverlay.classList.add("hidden");
     }
   },
-  onPhaseChange: (phase) => {
-    if (phase === 3) {
+  onPhaseChange: (phase, levelNumber = 1) => {
+    if (levelNumber === 2) {
+      stageKicker.textContent = "LEVEL 2 · PHASE 1";
+      stageTitle.textContent = "BAROMETRIC CHAMBER";
+    } else if (phase === 3) {
       stageKicker.textContent = "LEVEL 1 · PHASE 3";
       stageTitle.textContent = "COBALT VEIN VAULT";
     } else if (phase === 2) {
@@ -196,8 +199,10 @@ document.getElementById("btn-replay").addEventListener("click", () => {
   game.resetPhase();
 });
 document.getElementById("btn-level2").addEventListener("click", () => {
-  game.sound.unlock();
-  showToast("LEVEL 2 UNLOCKED · READY TO BUILD!", "heal");
+  game.loadLevel2();
+});
+document.getElementById("dbg-level2").addEventListener("click", () => {
+  game.loadLevel2();
 });
 btnHitboxes.addEventListener("click", toggleHitboxes);
 

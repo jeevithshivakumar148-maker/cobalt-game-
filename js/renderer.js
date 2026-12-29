@@ -59,8 +59,12 @@ class GameRenderer {
     const camX = Math.round(camera.x + shakeX);
     const camY = Math.round(camera.y + shakeY);
 
-    // 1. Exterior dusk sky & distant mountains (visible through the mine portal)
-    this._drawExteriorBackdrop(ctx, camX, time);
+    const isChamber = level.theme === "chamber";
+
+    // 1. Exterior dusk sky & distant mountains (Level 1 mine portal only)
+    if (!isChamber) {
+      this._drawExteriorBackdrop(ctx, camX, time);
+    }
 
     // 2. Parallax cavern depth layers
     this._drawParallaxCavern(ctx, camX, camY);
@@ -69,15 +73,26 @@ class GameRenderer {
     ctx.save();
     ctx.translate(-camX, -camY);
 
-    // 3. Back cavern wall & atmospheric tunnel gradient
-    this._drawTunnelBackdrop(ctx, level, time);
+    // 3. Back cavern wall & atmospheric tunnel / pressurized chamber gradient
+    if (isChamber) {
+      this._drawChamberBackdrop(ctx, level, time);
+    } else {
+      this._drawTunnelBackdrop(ctx, level, time);
+      // 4. Mine entrance volumetric daylight god-rays
+      this._drawEntranceRays(ctx, time);
+    }
 
-    // 4. Mine entrance volumetric daylight god-rays
-    this._drawEntranceRays(ctx, time);
-
-    // 5. Rear timber support frames
+    // 5. Rear timber or steel chamber support frames
     for (const frame of level.timberFrames) {
       this._drawTimberFrame(ctx, frame, WORLD.GROUND_Y);
+    }
+
+    // 5b. Barometric tubes & overhead manifold pipes (Level 2 Phase 1)
+    if (level.barometricTubes) {
+      this._drawManifoldPipes(ctx, level.barometricTubes);
+      for (const tube of level.barometricTubes) {
+        this._drawBarometricTube(ctx, tube, time);
+      }
     }
 
     // 6. Mine rail tracks & sleepers
@@ -100,6 +115,14 @@ class GameRenderer {
 
     // 10. Solid rock terrain, pillars, floating slabs, beams & crates
     this._drawSolids(ctx, level.solids, level.stalactites);
+
+    // 10b. Interactive mining equipment (Level 2 Phase 1)
+    if (level.equipment) {
+      for (const eq of level.equipment) {
+        const dist = Math.hypot(player.centerX - eq.x, player.bottom - eq.y);
+        this._drawEquipment(ctx, eq, dist < 76 && !player.dead, time);
+      }
+    }
 
     // 11. Abyss glow & warning strips under every chasm gap
     if (level.gaps) {
@@ -293,9 +316,27 @@ class GameRenderer {
   }
 
   _drawTimberFrame(ctx, frame, groundY) {
-    const topY = frame.isPortal ? 158 : 122;
+    const topY = frame.isPortal ? 158 : frame.isSteel ? 112 : 122;
     const x = frame.x;
     const w = frame.w;
+
+    if (frame.isSteel) {
+      // Industrial steel I-beam chamber rib
+      ctx.fillStyle = "#19222f";
+      ctx.fillRect(x, topY, w, groundY - topY);
+      ctx.fillStyle = "#2b394d";
+      ctx.fillRect(x + 3, topY, w - 6, groundY - topY);
+      ctx.fillStyle = "#485d79";
+      ctx.fillRect(x + 4, topY, 3, groundY - topY);
+      ctx.fillStyle = "#1d2633";
+      ctx.fillRect(x - 10, topY, w + 20, 18);
+      ctx.fillStyle = "#6e86a6";
+      ctx.fillRect(x + 5, topY + 5, 3, 3);
+      ctx.fillRect(x + w - 8, topY + 5, 3, 3);
+      ctx.fillRect(x + 5, groundY - 22, 3, 3);
+      ctx.fillRect(x + w - 8, groundY - 22, 3, 3);
+      return;
+    }
 
     // Main vertical timber posts (behind front wall layer)
     ctx.fillStyle = PALETTE.timberDark;
@@ -610,6 +651,25 @@ class GameRenderer {
 
   _drawOneWayPlatforms(ctx, platforms) {
     for (const p of platforms) {
+      if (p.surface === "steel") {
+        // Steel grating catwalk
+        ctx.fillStyle = "#1a2432";
+        ctx.fillRect(p.x + 12, p.y + p.h, 6, 16);
+        ctx.fillRect(p.x + p.w - 18, p.y + p.h, 6, 16);
+        ctx.fillStyle = "#1e2a3b";
+        ctx.fillRect(p.x, p.y, p.w, p.h);
+        ctx.fillStyle = "#4c6788";
+        ctx.fillRect(p.x + 1, p.y, p.w - 2, 3);
+        ctx.fillStyle = "#2c3d54";
+        for (let sx = p.x + 10; sx < p.x + p.w - 6; sx += 14) {
+          ctx.fillRect(sx, p.y + 4, 6, p.h - 6);
+        }
+        ctx.fillStyle = "#f7b24b";
+        ctx.fillRect(p.x + 2, p.y + p.h - 3, 14, 2);
+        ctx.fillRect(p.x + p.w - 16, p.y + p.h - 3, 14, 2);
+        continue;
+      }
+
       // Support brackets underneath
       ctx.fillStyle = PALETTE.timberDark;
       ctx.fillRect(p.x + 12, p.y + p.h, 8, 18);
@@ -769,6 +829,18 @@ class GameRenderer {
         ctx.stroke();
         ctx.fillStyle = "#c4f0ff";
         ctx.fillText(`ORE+${ore.value}`, ore.x - 16, ore.baseY - radius - 3);
+      }
+    }
+
+    // Interactive mining equipment zones (magenta/brass)
+    if (level.equipment) {
+      for (const eq of level.equipment) {
+        ctx.strokeStyle = "rgba(247, 178, 75, 0.92)";
+        ctx.fillStyle = "rgba(247, 178, 75, 0.10)";
+        ctx.fillRect(eq.x - eq.w * 0.5, eq.y - eq.h, eq.w, eq.h);
+        ctx.strokeRect(eq.x - eq.w * 0.5, eq.y - eq.h, eq.w, eq.h);
+        ctx.fillStyle = "#ffd082";
+        ctx.fillText(eq.type.toUpperCase(), eq.x - eq.w * 0.5 + 3, eq.y - eq.h - 4);
       }
     }
 
@@ -1306,6 +1378,329 @@ class GameRenderer {
     ctx.fillStyle = PALETTE.lanternCore;
     ctx.fillRect(-2, 6, 4, 6);
     ctx.restore();
+  }
+
+  _drawChamberBackdrop(ctx, level, time) {
+    // Deep pressurized steel-slate chamber wall
+    const bg = ctx.createLinearGradient(0, 110, 0, WORLD.GROUND_Y);
+    bg.addColorStop(0, "#0b1420");
+    bg.addColorStop(0.55, "#101c2d");
+    bg.addColorStop(1, "#09111c");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 108, level.width, WORLD.GROUND_Y - 108 + 20);
+
+    // Subtle riveted wall plating grid
+    ctx.strokeStyle = "rgba(122, 166, 214, 0.06)";
+    ctx.lineWidth = 1;
+    for (let x = 0; x < level.width; x += 120) {
+      ctx.beginPath();
+      ctx.moveTo(x, 112);
+      ctx.lineTo(x, WORLD.GROUND_Y);
+      ctx.stroke();
+    }
+    for (let y = 180; y < WORLD.GROUND_Y; y += 92) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(level.width, y);
+      ctx.stroke();
+    }
+
+    // Soft teal-blue pressure atmosphere pools along floor
+    for (let x = 320; x < level.width - 200; x += 480) {
+      const pulse = 0.09 + Math.sin(time * 1.4 + x * 0.01) * 0.025;
+      const pool = ctx.createRadialGradient(x, 340, 20, x, 340, 240);
+      pool.addColorStop(0, `rgba(62, 200, 255, ${pulse.toFixed(3)})`);
+      pool.addColorStop(1, "rgba(62, 200, 255, 0)");
+      ctx.fillStyle = pool;
+      ctx.fillRect(x - 240, 120, 480, 440);
+    }
+  }
+
+  _drawManifoldPipes(ctx, tubes) {
+    if (!tubes || tubes.length === 0) return;
+    const minX = tubes[0].x - 160;
+    const maxX = tubes[tubes.length - 1].x + 210;
+
+    // Upper horizontal brass-iron pressure manifold connecting all barometric tubes
+    ctx.fillStyle = "#1c2635";
+    ctx.fillRect(minX, 132, maxX - minX, 18);
+    ctx.fillStyle = "#3f536e";
+    ctx.fillRect(minX, 135, maxX - minX, 5);
+    ctx.fillStyle = "#7a5c32";
+    for (let x = minX + 40; x < maxX; x += 110) {
+      ctx.fillRect(x, 129, 10, 24);
+    }
+
+    // Secondary lower brass return pipe
+    ctx.fillStyle = "#261d14";
+    ctx.fillRect(minX, 162, maxX - minX, 10);
+    ctx.fillStyle = "#8a6838";
+    ctx.fillRect(minX, 164, maxX - minX, 3);
+  }
+
+  _drawBarometricTube(ctx, tube, time) {
+    const x = tube.x;
+    const w = tube.width;
+    const topY = tube.topY + 42;
+    const botY = tube.bottomY - 58;
+    const colH = botY - topY;
+    const p = Math.max(0.1, Math.min(0.98, tube.pressure));
+    const isHigh = p > 0.8;
+    const isOptimal = p >= 0.55 && p <= 0.8;
+    const wobble = Math.sin(time * (isHigh ? 9.5 : 2.6) + tube.basePhase) * (isHigh ? 0.025 : 0.01);
+    const fillRatio = Math.max(0.08, Math.min(0.97, p + wobble));
+    const fluidH = colH * fillRatio;
+    const fluidTop = botY - fluidH;
+
+    // Ambient tube glow color based on barometric pressure
+    const glowRGB = isHigh ? "255, 110, 82" : isOptimal ? "63, 178, 255" : "62, 226, 168";
+    const fluidTopCol = isHigh ? "#ffd0b0" : isOptimal ? "#b2f0ff" : "#b8ffe8";
+    const fluidMidCol = isHigh ? "#ff5c48" : isOptimal ? "#2c9bff" : "#2ed6a0";
+    const fluidBotCol = isHigh ? "#7a1d1f" : isOptimal ? "#0d3e8c" : "#0f5c4d";
+
+    const aura = ctx.createRadialGradient(x, fluidTop + fluidH * 0.45, 8, x, fluidTop + fluidH * 0.45, w * 2.5);
+    aura.addColorStop(0, `rgba(${glowRGB}, ${(isHigh ? 0.34 : 0.24).toFixed(3)})`);
+    aura.addColorStop(1, `rgba(${glowRGB}, 0)`);
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(x, fluidTop + fluidH * 0.45, w * 2.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Ceiling & floor brass mounting sleeves
+    ctx.fillStyle = "#5c4627";
+    ctx.fillRect(x - w * 0.5 - 8, tube.topY, w + 16, 44);
+    ctx.fillStyle = "#94723c";
+    ctx.fillRect(x - w * 0.5 - 5, tube.topY + 4, w + 10, 6);
+
+    // Base plinth housing the analog dial gauge
+    ctx.fillStyle = "#1f2a3a";
+    ctx.fillRect(x - w * 0.5 - 14, botY, w + 28, 58);
+    ctx.fillStyle = "#6e542e";
+    ctx.fillRect(x - w * 0.5 - 10, botY - 4, w + 20, 10);
+
+    // Glass tube dark interior
+    ctx.fillStyle = "rgba(8, 16, 26, 0.86)";
+    ctx.fillRect(x - w * 0.5, topY, w, colH);
+
+    // Mercury / cobalt barometric fluid column
+    const fGrad = ctx.createLinearGradient(0, fluidTop, 0, botY);
+    fGrad.addColorStop(0, fluidTopCol);
+    fGrad.addColorStop(0.18, fluidMidCol);
+    fGrad.addColorStop(1, fluidBotCol);
+    ctx.fillStyle = fGrad;
+    ctx.fillRect(x - w * 0.5 + 4, fluidTop, w - 8, fluidH);
+
+    // Rising internal pressure bubbles
+    ctx.fillStyle = "rgba(255, 255, 255, 0.48)";
+    for (let i = 0; i < 4; i++) {
+      const cycle = (time * (0.45 + p * 0.7) + tube.basePhase + i * 0.27) % 1;
+      const by = botY - 6 - cycle * Math.max(10, fluidH - 12);
+      const bx = x + Math.sin(time * 3 + i * 2.1 + tube.basePhase) * (w * 0.22);
+      ctx.beginPath();
+      ctx.arc(bx, by, 2 + (i % 2), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Specular glass highlight streak & brass clamping rings
+    ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
+    ctx.fillRect(x - w * 0.5 + 6, topY + 2, 6, colH - 4);
+    ctx.strokeStyle = "rgba(180, 224, 255, 0.35)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x - w * 0.5, topY, w, colH);
+
+    // Brass clamping rings + graduation ticks
+    for (let frac = 0.2; frac <= 0.8; frac += 0.2) {
+      const ry = botY - colH * frac;
+      ctx.fillStyle = "rgba(220, 236, 255, 0.42)";
+      ctx.fillRect(x - w * 0.5 - 3, ry, 8, 2);
+      ctx.fillRect(x + w * 0.5 - 5, ry, 8, 2);
+    }
+    ctx.fillStyle = "#7a5e34";
+    ctx.fillRect(x - w * 0.5 - 4, topY + colH * 0.33, w + 8, 6);
+    ctx.fillRect(x - w * 0.5 - 4, topY + colH * 0.66, w + 8, 6);
+
+    // Circular analog dial pressure gauge mounted on base
+    const gy = botY + 26;
+    ctx.fillStyle = "#121a24";
+    ctx.beginPath();
+    ctx.arc(x, gy, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = isHigh ? "#ff7b66" : "#a3824c";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Swinging needle
+    const angle = Math.PI * 0.8 + p * Math.PI * 1.4;
+    ctx.strokeStyle = isHigh ? "#ff5c48" : "#ffe08a";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x, gy);
+    ctx.lineTo(x + Math.cos(angle) * 11, gy + Math.sin(angle) * 11);
+    ctx.stroke();
+    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    ctx.arc(x, gy, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Numeric tube label & live BAR reading
+    ctx.textAlign = "center";
+    ctx.font = '700 9px ui-monospace, "Cascadia Mono", Consolas, monospace';
+    ctx.fillStyle = isHigh ? "#ff9e8f" : "#9ad8ff";
+    ctx.fillText(`${tube.label} · ${p.toFixed(2)} BAR`, x, botY + 52);
+  }
+
+  _drawEquipment(ctx, eq, showPrompt, time) {
+    const x = eq.x;
+    const y = eq.y;
+    const jitter = eq.active && eq.type === "drill" ? (Math.random() - 0.5) * 3 : 0;
+
+    ctx.save();
+    ctx.translate(x + jitter, y);
+
+    if (eq.type === "drill") {
+      // Heavy rotary cobalt core drill rig
+      ctx.fillStyle = "#222f40";
+      ctx.fillRect(-34, -18, 68, 18); // Base plate
+      ctx.fillStyle = "#3a4f69";
+      ctx.fillRect(-26, -110, 10, 94);
+      ctx.fillRect(16, -110, 10, 94);
+      ctx.fillRect(-30, -116, 60, 12);
+
+      // Motor housing
+      ctx.fillStyle = eq.active ? "#2d6cb5" : "#2b435e";
+      ctx.fillRect(-20, -96, 40, 44);
+      ctx.fillStyle = "#f0a943";
+      ctx.fillRect(-20, -82, 40, 6);
+
+      // Spinning auger drill bit
+      const spin = eq.active ? Math.sin(time * 36) * 3 : 0;
+      ctx.fillStyle = "#9fb4cc";
+      ctx.beginPath();
+      ctx.moveTo(-10 + spin * 0.3, -52);
+      ctx.lineTo(10 - spin * 0.3, -52);
+      ctx.lineTo(0, -10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = eq.active ? "#8be0ff" : "#3a4d63";
+      ctx.lineWidth = 2;
+      for (let ry = -46; ry < -18; ry += 8) {
+        ctx.beginPath();
+        ctx.moveTo(-8 + (ry + 46) * 0.14, ry);
+        ctx.lineTo(8 - (ry + 46) * 0.14, ry + 3);
+        ctx.stroke();
+      }
+      this._drawMachineDots(ctx, 0, -124, eq.uses, eq.maxUses);
+    } else if (eq.type === "valve") {
+      // Brass manifold pressure valve pedestal + spinning spoked wheel
+      ctx.fillStyle = "#263345";
+      ctx.fillRect(-10, -72, 20, 72);
+      ctx.fillStyle = "#7a5e34";
+      ctx.fillRect(-18, -76, 36, 10);
+      ctx.save();
+      ctx.translate(0, -48);
+      ctx.rotate(eq.wheelAngle || 0);
+      ctx.strokeStyle = eq.venting ? "#3ee2a8" : "#d94e4e";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 20, 0, Math.PI * 2);
+      ctx.stroke();
+      for (let a = 0; a < 4; a++) {
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos((Math.PI * 0.5) * a) * 20, Math.sin((Math.PI * 0.5) * a) * 20);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#ffe08a";
+      ctx.beginPath();
+      ctx.arc(0, 0, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    } else if (eq.type === "crusher") {
+      // Hydraulic ore crusher press
+      ctx.fillStyle = "#202b3a";
+      ctx.fillRect(-40, -24, 80, 24);
+      ctx.fillRect(-38, -110, 14, 88);
+      ctx.fillRect(24, -110, 14, 88);
+      ctx.fillRect(-42, -114, 84, 16);
+
+      // Glowing raw ore inside hopper
+      ctx.fillStyle = PALETTE.cobalt;
+      ctx.fillRect(-14, -34, 28, 12);
+
+      // Moving hydraulic piston
+      const po = eq.pistonOffset || 0;
+      ctx.fillStyle = "#5c708a";
+      ctx.fillRect(-8, -98, 16, 26 + po);
+      ctx.fillStyle = "#f0a943";
+      ctx.fillRect(-26, -74 + po, 52, 16);
+      ctx.fillStyle = "#283648";
+      ctx.fillRect(-22, -62 + po, 44, 6);
+      this._drawMachineDots(ctx, 0, -124, eq.uses, eq.maxUses);
+    } else if (eq.type === "console") {
+      // Illuminated atmospheric pressure control console
+      ctx.fillStyle = "#1f2a3a";
+      ctx.fillRect(-30, -48, 60, 48);
+      ctx.fillStyle = "#2d3e54";
+      ctx.beginPath();
+      ctx.moveTo(-36, -48);
+      ctx.lineTo(36, -48);
+      ctx.lineTo(28, -76);
+      ctx.lineTo(-28, -76);
+      ctx.closePath();
+      ctx.fill();
+
+      // Glowing CRT oscilloscope screen
+      ctx.fillStyle = eq.equalized ? "#0e2f2b" : "#0b1f33";
+      ctx.fillRect(-22, -71, 44, 20);
+      ctx.strokeStyle = eq.equalized ? "#3ee2a8" : "#5cc4ff";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let i = -20; i <= 20; i += 4) {
+        const wy = -61 + Math.sin(time * (eq.equalized ? 3 : 8) + i * 0.45) * (eq.equalized ? 3 : 6);
+        if (i === -20) ctx.moveTo(i, wy);
+        else ctx.lineTo(i, wy);
+      }
+      ctx.stroke();
+
+      // Status LEDs
+      ctx.fillStyle = eq.equalized ? "#3ee2a8" : "#f7b24b";
+      ctx.fillRect(-20, -40, 8, 5);
+      ctx.fillStyle = "#3fa2ff";
+      ctx.fillRect(-6, -40, 8, 5);
+    }
+
+    // Small ground label
+    ctx.textAlign = "center";
+    ctx.font = '700 9px ui-monospace, "Cascadia Mono", Consolas, monospace';
+    ctx.fillStyle = "#9eb8d6";
+    ctx.fillText(eq.label, 0, -eq.h - 14);
+
+    // Interactive prompt when player stands nearby
+    if (showPrompt) {
+      const done = eq.maxUses && eq.uses >= eq.maxUses;
+      const label = done ? "DEPLETED" : eq.prompt;
+      ctx.fillStyle = "rgba(8, 15, 25, 0.92)";
+      ctx.strokeStyle = done ? "rgba(180, 195, 215, 0.45)" : "rgba(122, 211, 255, 0.85)";
+      ctx.lineWidth = 1.3;
+      ctx.fillRect(-62, -eq.h - 46, 124, 24);
+      ctx.strokeRect(-62, -eq.h - 46, 124, 24);
+      ctx.fillStyle = done ? "#8ea4c2" : "#e6f7ff";
+      ctx.font = '700 10px ui-monospace, "Cascadia Mono", Consolas, monospace';
+      ctx.fillText(label, 0, -eq.h - 30);
+    }
+
+    ctx.restore();
+  }
+
+  _drawMachineDots(ctx, cx, y, uses, maxUses) {
+    const gap = 12;
+    const startX = cx - ((maxUses - 1) * gap) * 0.5;
+    for (let i = 0; i < maxUses; i++) {
+      ctx.fillStyle = i < maxUses - uses ? "#8be0ff" : "rgba(255,255,255,0.16)";
+      ctx.beginPath();
+      ctx.arc(startX + i * gap, y, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   _drawVignette(ctx, player) {

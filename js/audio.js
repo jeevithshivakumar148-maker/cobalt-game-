@@ -181,4 +181,27 @@ class SoundEngine {
     this.playTone(240, 0.26, "sine", 0.16, 520, 0);
     this.playTone(520, 0.34, "triangle", 0.14, 780, 0.1);
   }
+
+  playDrillStart() {
+    this.playTone(95, 0.24, "sawtooth", 0.14, 145, 0);
+    this.playTone(122, 0.28, "square", 0.09, 88, 0.16);
+    this.playNoiseBurst(0.28, 720, 0.16);
+  }
+
+  playValveHiss() {
+    this.playTone(260, 0.09, "triangle", 0.14, 180, 0);
+    this.playNoiseBurst(0.45, 2200, 0.15);
+  }
+
+  playCrusherThud() {
+    this.playTone(150, 0.18, "sawtooth", 0.18, 44, 0.08);
+    this.playTone(90, 0.24, "sine", 0.24, 34, 0.08);
+    this.playNoiseBurst(0.22, 340, 0.2);
+  }
+
+  playConsoleBeep() {
+    this.playTone(587.33, 0.12, "sine", 0.15, 587.33, 0);
+    this.playTone(783.99, 0.14, "sine", 0.15, 783.99, 0.08);
+    this.playTone(1046.5, 0.28, "triangle", 0.14, 1060, 0.16);
+  }
 }

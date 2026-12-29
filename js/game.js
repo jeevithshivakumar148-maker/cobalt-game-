@@ -104,8 +104,9 @@ class CobaltGame {
       return;
     }
 
-    // Always animate dust motes, moving lifts & checkpoint ambience
+    // Always animate dust motes, moving lifts, barometric chamber systems & ambience
     this._updateMovingPlatforms(dt);
+    this._updateChamberSystems(dt);
     this.particles.update(dt, this.level.width, this.level.height);
 
     if (!this.started || this.levelCompleted) {
@@ -192,6 +193,17 @@ class CobaltGame {
         }
       }
 
+      // Interactive mining equipment (Level 2 Phase 1)
+      if (this.level.equipment && this.input.interactPressed) {
+        for (const eq of this.level.equipment) {
+          const dist = Math.hypot(this.player.centerX - eq.x, this.player.bottom - eq.y);
+          if (dist < 76) {
+            this.interactWithEquipment(eq);
+            break;
+          }
+        }
+      }
+
       // Checkpoints: auto-activate when walking across OR manual re-sync with E
       for (const cp of this.level.checkpoints) {
         const dist = Math.hypot(this.player.centerX - cp.x, this.player.bottom - cp.y);
@@ -202,9 +214,9 @@ class CobaltGame {
         }
       }
 
-      // Extraction exit checkpoint check (requires cobalt >= targetCobalt)
+      // Extraction exit checkpoint check (Level 1 only; Level 2 exit awaits Phase 2)
       const gate = this.level.exitGate;
-      if (gate) {
+      if (gate && this.level.levelNumber !== 2) {
         const nearExit =
           this.player.x + this.player.w >= gate.x - 18 &&
           this.player.x <= gate.x + gate.w + 18 &&
@@ -222,19 +234,32 @@ class CobaltGame {
             }
           }
         }
+      } else if (gate && this.level.levelNumber === 2) {
+        const nearExit =
+          this.player.x + this.player.w >= gate.x - 18 &&
+          this.player.x <= gate.x + gate.w + 18 &&
+          this.player.bottom >= gate.y;
+        if (nearExit && this._exitLockToastCooldown <= 0) {
+          this._exitLockToastCooldown = 2.4;
+          if (this.ui.onToast) {
+            this.ui.onToast("LEVEL 2 · PHASE 2 AIRLOCK SEALED", "info");
+          }
+        }
       }
 
-      // Dynamic Phase 1 / Phase 2 / Phase 3 banner transition
-      const p3x = this.level.phase3StartX || 4430;
-      const p2x = this.level.phase2StartX || 2400;
-      const nextPhase = this.player.centerX >= p3x ? 3 : this.player.centerX >= p2x ? 2 : 1;
-      if (nextPhase !== this.currentPhase) {
-        this.currentPhase = nextPhase;
-        if (this.ui.onPhaseChange) this.ui.onPhaseChange(nextPhase);
-        if (nextPhase === 2 && this.ui.onToast) {
-          this.ui.onToast("PHASE 2 · DEEP GALLERY", "info");
-        } else if (nextPhase === 3 && this.ui.onToast) {
-          this.ui.onToast("PHASE 3 · COBALT VAULT", "info");
+      // Dynamic phase banner transition (Level 1 only)
+      if (this.level.levelNumber !== 2) {
+        const p3x = this.level.phase3StartX || 4430;
+        const p2x = this.level.phase2StartX || 2400;
+        const nextPhase = this.player.centerX >= p3x ? 3 : this.player.centerX >= p2x ? 2 : 1;
+        if (nextPhase !== this.currentPhase) {
+          this.currentPhase = nextPhase;
+          if (this.ui.onPhaseChange) this.ui.onPhaseChange(nextPhase, 1);
+          if (nextPhase === 2 && this.ui.onToast) {
+            this.ui.onToast("PHASE 2 · DEEP GALLERY", "info");
+          } else if (nextPhase === 3 && this.ui.onToast) {
+            this.ui.onToast("PHASE 3 · COBALT VAULT", "info");
+          }
         }
       }
     }
@@ -301,8 +326,161 @@ class CobaltGame {
   }
 
   _computeTotalCobalt() {
-    if (!this.level.cobaltOres) return 0;
-    return this.level.cobaltOres.reduce((sum, o) => sum + o.value, 0);
+    let sum = 0;
+    if (this.level.cobaltOres) {
+      sum += this.level.cobaltOres.reduce((s, o) => s + o.value, 0);
+    }
+    if (this.level.equipment) {
+      for (const eq of this.level.equipment) {
+        if (!eq.oreReward) continue;
+        sum += eq.maxUses ? eq.maxUses * eq.oreReward : eq.oreReward;
+      }
+    }
+    return sum;
+  }
+
+  _updateChamberSystems(dt) {
+    // Animate barometric tube fluid pressure smoothing + high-pressure steam wisps
+    if (this.level.barometricTubes) {
+      for (const tube of this.level.barometricTubes) {
+        tube.pressure += (tube.targetPressure - tube.pressure) * Math.min(1, dt * 2.4);
+        if (tube.pressure > 0.8 || tube.ventTimer > 0) {
+          tube.ventTimer = Math.max(0, tube.ventTimer - dt);
+          if (Math.random() < (tube.ventTimer > 0 ? 0.45 : 0.08)) {
+            this.particles.spawnDust(tube.x, tube.topY + 46, 1, "rgba(218, 236, 255, 0.36)", 44);
+          }
+        }
+      }
+    }
+
+    // Animate interactive mining equipment
+    if (this.level.equipment) {
+      for (const eq of this.level.equipment) {
+        if (eq.cooldown > 0) eq.cooldown = Math.max(0, eq.cooldown - dt);
+        if (eq.type === "valve" && eq.venting) {
+          eq.wheelAngle = (eq.wheelAngle || 0) + dt * 2.2;
+          if (Math.random() < 0.25) {
+            this.particles.spawnDust(eq.x, eq.y - 76, 1, "rgba(220, 240, 255, 0.42)", 65);
+          }
+        }
+        if (eq.timer > 0) {
+          eq.timer = Math.max(0, eq.timer - dt);
+          if (eq.type === "drill") {
+            if (Math.random() < 0.5) {
+              this.particles.spawnDust(eq.x, eq.y - 12, 1, "rgba(139, 224, 255, 0.65)", 110);
+            }
+          } else if (eq.type === "crusher") {
+            // Fast slam down, slow return up
+            const p = eq.timer;
+            eq.pistonOffset = p > 0.45 ? 30 : (p / 0.45) * 30;
+          }
+          if (eq.timer === 0) {
+            eq.active = false;
+            eq.pistonOffset = 0;
+          }
+        }
+      }
+    }
+  }
+
+  _adjustLinkedTubes(ids, delta, absolute = null) {
+    if (!this.level.barometricTubes || !ids) return;
+    for (const tube of this.level.barometricTubes) {
+      if (!ids.includes(tube.id)) continue;
+      if (absolute !== null) {
+        tube.targetPressure = absolute;
+      } else {
+        tube.targetPressure = Math.max(0.18, Math.min(0.95, tube.targetPressure + delta));
+      }
+      if (delta < 0) tube.ventTimer = 1.4;
+    }
+  }
+
+  _awardEquipmentOre(eq, amount, label) {
+    this.cobalt += amount;
+    this.sound.playCobaltPickup(amount > 1);
+    this.particles.spawnBurst(eq.x, eq.y - eq.h * 0.55, 16, "#8be0ff", 160, 70);
+    this.particles.spawnFloatingText(eq.x, eq.y - eq.h - 18, `+${amount} COBALT`, "#b8f2ff");
+    if (this.ui.onOreCollected) this.ui.onOreCollected(this.cobalt, this.totalCobalt, amount);
+    if (this.ui.onToast) this.ui.onToast(`${label} · +${amount} COBALT`, "info");
+    if (this.cobalt >= this.targetCobalt && !this.objectiveComplete) {
+      this.objectiveComplete = true;
+      this.sound.playObjectiveComplete();
+    }
+    this._emitHud();
+  }
+
+  interactWithEquipment(eq) {
+    if (!eq || eq.cooldown > 0) return false;
+
+    if (eq.type === "drill") {
+      if (eq.uses >= eq.maxUses) {
+        if (this.ui.onToast) this.ui.onToast("DRILL SEAM DEPLETED", "warn");
+        return false;
+      }
+      eq.uses += 1;
+      eq.active = true;
+      eq.timer = 0.75;
+      eq.cooldown = 0.85;
+      this.screenShake = Math.max(this.screenShake, 0.45);
+      this.sound.playDrillStart();
+      this._adjustLinkedTubes(eq.linkedTubes, 0.14);
+      this._awardEquipmentOre(eq, eq.oreReward || 1, "CORE DRILL EXTRACTED");
+      return true;
+    }
+
+    if (eq.type === "valve") {
+      eq.venting = !eq.venting;
+      eq.cooldown = 0.45;
+      eq.wheelAngle = (eq.wheelAngle || 0) + 1.1;
+      this.sound.playValveHiss();
+      this.particles.spawnBurst(eq.x, eq.y - 78, 16, "rgba(218, 240, 255, 0.72)", 150, -60);
+      this._adjustLinkedTubes(eq.linkedTubes, eq.venting ? -0.24 : 0.18);
+      if (this.ui.onToast) {
+        this.ui.onToast(eq.venting ? `${eq.label} OPEN · PRESSURE VENTING` : `${eq.label} SEALED`, "info");
+      }
+      return true;
+    }
+
+    if (eq.type === "crusher") {
+      if (eq.uses >= eq.maxUses) {
+        if (this.ui.onToast) this.ui.onToast("CRUSHER HOPPER EMPTY", "warn");
+        return false;
+      }
+      eq.uses += 1;
+      eq.active = true;
+      eq.timer = 0.68;
+      eq.cooldown = 0.78;
+      eq.pistonOffset = 30;
+      this.screenShake = Math.max(this.screenShake, 0.65);
+      this.sound.playCrusherThud();
+      this.particles.spawnDust(eq.x, eq.y - 26, 12, "rgba(182, 206, 232, 0.65)", 140);
+      this._adjustLinkedTubes(eq.linkedTubes, 0.1);
+      this._awardEquipmentOre(eq, eq.oreReward || 1, "ORE CRUSHED");
+      return true;
+    }
+
+    if (eq.type === "console") {
+      eq.cooldown = 0.65;
+      const firstTime = !eq.equalized;
+      eq.equalized = true;
+      this.sound.playConsoleBeep();
+      this._adjustLinkedTubes(eq.linkedTubes, 0, 0.62);
+      if (this.level.equipment) {
+        for (const other of this.level.equipment) {
+          if (other.type === "valve") other.venting = false;
+        }
+      }
+      this.particles.spawnRing(eq.x, eq.y - 62, "#3ee2a8", 10, 96, 0.58);
+      if (firstTime) {
+        this._awardEquipmentOre(eq, eq.oreReward || 2, "CHAMBER EQUALIZED (0.62 BAR)");
+      } else if (this.ui.onToast) {
+        this.ui.onToast("ALL BAROMETRIC TUBES EQUALIZED · 0.62 BAR", "heal");
+      }
+      return true;
+    }
+
+    return false;
   }
 
   collectOre(ore) {
@@ -406,8 +584,32 @@ class CobaltGame {
     this._emitHud();
   }
 
+  loadLevel2() {
+    this.sound.unlock();
+    if (!this.started) this.start();
+    this.level = createLevel2Phase1();
+    this.activeCheckpoint = this.level.checkpoints[0];
+    this.currentPhase = 1;
+    this.cobalt = 0;
+    this.totalCobalt = this._computeTotalCobalt();
+    this.targetCobalt = this.level.targetCobalt || 10;
+    this.objectiveComplete = false;
+    this.levelCompleted = false;
+    this.runElapsed = 0;
+    this._exitLockToastCooldown = 0;
+    this.allOreToastShown = false;
+    this.particles.seedAmbientMotes(this.level.width, this.level.height, 96);
+    this.player.resetAt(this.activeCheckpoint);
+    this._snapCamera();
+    if (this.ui.onLevelReset) this.ui.onLevelReset();
+    if (this.ui.onPhaseChange) this.ui.onPhaseChange(1, 2);
+    if (this.ui.onToast) this.ui.onToast("LEVEL 2 · PHASE 1 — BAROMETRIC CHAMBER", "info");
+    this.sound.playCheckpoint();
+    this._emitHud();
+  }
+
   resetPhase() {
-    this.level = createLevel1Phase1();
+    this.level = this.level.levelNumber === 2 ? createLevel2Phase1() : createLevel1Phase1();
     this.activeCheckpoint = this.level.checkpoints[0];
     this.currentPhase = 1;
     this.cobalt = 0;
@@ -418,9 +620,11 @@ class CobaltGame {
     this.runElapsed = 0;
     this._exitLockToastCooldown = 0;
     this.allOreToastShown = false;
-    if (this.ui.onPhaseChange) this.ui.onPhaseChange(1);
+    if (this.ui.onPhaseChange) this.ui.onPhaseChange(1, this.level.levelNumber || 1);
     if (this.ui.onLevelReset) this.ui.onLevelReset();
-    this.respawnAtCheckpoint("LEVEL RESET · CP-01 ACTIVE");
+    this.respawnAtCheckpoint(
+      this.level.levelNumber === 2 ? "LEVEL 2 RESET · CP-2-01 ACTIVE" : "LEVEL RESET · CP-01 ACTIVE"
+    );
   }
 
   testDamage(amount = 25) {
