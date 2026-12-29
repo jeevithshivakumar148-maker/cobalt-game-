@@ -82,7 +82,10 @@ const game = new CobaltGame(canvas, {
     }
   },
   onPhaseChange: (phase, levelNumber = 1) => {
-    if (levelNumber === 2) {
+    if (levelNumber === 3) {
+      stageKicker.textContent = "LEVEL 3 · PHASE 1";
+      stageTitle.textContent = "DEEP VERTICAL SHAFT";
+    } else if (levelNumber === 2) {
       if (phase >= 4) {
         stageKicker.textContent = "LEVEL 2 · PHASE 4";
         stageTitle.textContent = "CALIBRATION COMPLETE";
@@ -255,6 +258,9 @@ document.getElementById("btn-level2").addEventListener("click", () => {
 });
 document.getElementById("dbg-level2").addEventListener("click", () => {
   game.loadLevel2();
+});
+document.getElementById("dbg-level3").addEventListener("click", () => {
+  game.loadLevel3();
 });
 btnHitboxes.addEventListener("click", toggleHitboxes);
 

@@ -275,7 +275,7 @@ class CobaltGame {
       }
 
       // Dynamic phase banner transition (Level 1 only)
-      if (this.level.levelNumber !== 2) {
+      if (this.level.levelNumber === 1 || !this.level.levelNumber) {
         const p3x = this.level.phase3StartX || 4430;
         const p2x = this.level.phase2StartX || 2400;
         const nextPhase = this.player.centerX >= p3x ? 3 : this.player.centerX >= p2x ? 2 : 1;
@@ -717,8 +717,38 @@ class CobaltGame {
     this._emitHud();
   }
 
+  loadLevel3() {
+    this.sound.unlock();
+    if (!this.started) this.start();
+    this.level = createLevel3Phase1();
+    this.activeCheckpoint = this.level.checkpoints[0];
+    this.currentPhase = 1;
+    this.cobalt = 0;
+    this.totalCobalt = this._computeTotalCobalt();
+    this.targetCobalt = this.level.targetCobalt || 12;
+    this.objectiveComplete = false;
+    this.levelCompleted = false;
+    this.runElapsed = 0;
+    this._exitLockToastCooldown = 0;
+    this.allOreToastShown = false;
+    this.calibrationComplete = false;
+    this.particles.seedAmbientMotes(this.level.width, this.level.height, 140);
+    this.player.resetAt(this.activeCheckpoint);
+    this._snapCamera();
+    if (this.ui.onLevelReset) this.ui.onLevelReset();
+    if (this.ui.onPhaseChange) this.ui.onPhaseChange(1, 3);
+    if (this.ui.onToast) this.ui.onToast("LEVEL 3 · PHASE 1 — DEEP VERTICAL SHAFT", "info");
+    this.sound.playCheckpoint();
+    this._emitHud();
+  }
+
   resetPhase() {
-    this.level = this.level.levelNumber === 2 ? createLevel2Phase1() : createLevel1Phase1();
+    this.level =
+      this.level.levelNumber === 3
+        ? createLevel3Phase1()
+        : this.level.levelNumber === 2
+          ? createLevel2Phase1()
+          : createLevel1Phase1();
     this.activeCheckpoint = this.level.checkpoints[0];
     this.currentPhase = 1;
     this.cobalt = 0;
@@ -787,19 +817,21 @@ class CobaltGame {
   }
 
   _snapCamera() {
+    const maxCamX = Math.max(0, this.level.width - this.renderer.viewW);
+    const maxCamY = Math.max(0, (this.level.height || WORLD.HEIGHT) - this.renderer.viewH);
     const targetX = this.player.centerX + this.player.facing * CAMERA.LOOK_AHEAD_X - this.renderer.viewW * 0.5;
-    const targetY = this.player.centerY - this.renderer.viewH * 0.58 - CAMERA.VERTICAL_OFFSET;
-    this.camera.x = Math.max(0, Math.min(Math.max(0, this.level.width - this.renderer.viewW), targetX));
-    this.camera.y = Math.max(0, Math.min(Math.max(0, WORLD.HEIGHT - this.renderer.viewH), targetY));
+    const targetY = this.player.centerY - this.renderer.viewH * 0.5 - CAMERA.VERTICAL_OFFSET;
+    this.camera.x = Math.max(0, Math.min(maxCamX, targetX));
+    this.camera.y = Math.max(0, Math.min(maxCamY, targetY));
   }
 
   _updateCamera(dt) {
     const maxCamX = Math.max(0, this.level.width - this.renderer.viewW);
-    const maxCamY = Math.max(0, WORLD.HEIGHT - this.renderer.viewH);
+    const maxCamY = Math.max(0, (this.level.height || WORLD.HEIGHT) - this.renderer.viewH);
 
     const lookAhead = this.started ? this.player.facing * CAMERA.LOOK_AHEAD_X : 60;
     const targetX = Math.max(0, Math.min(maxCamX, this.player.centerX + lookAhead - this.renderer.viewW * 0.44));
-    const targetY = Math.max(0, Math.min(maxCamY, this.player.centerY - this.renderer.viewH * 0.58 - CAMERA.VERTICAL_OFFSET));
+    const targetY = Math.max(0, Math.min(maxCamY, this.player.centerY - this.renderer.viewH * 0.5 - CAMERA.VERTICAL_OFFSET));
 
     this.camera.x += (targetX - this.camera.x) * Math.min(1, dt * CAMERA.SMOOTH_X);
     this.camera.y += (targetY - this.camera.y) * Math.min(1, dt * CAMERA.SMOOTH_Y);

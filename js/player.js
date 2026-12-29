@@ -259,7 +259,8 @@ class Player {
     }
 
     // Kill plane (shaft pit fall)
-    if (this.y > WORLD.KILL_Y) {
+    const killY = level.killY || WORLD.KILL_Y;
+    if (this.y > killY) {
       this.applyDamage(this.maxHp, null, callbacks);
     }
 
