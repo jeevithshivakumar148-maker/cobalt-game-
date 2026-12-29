@@ -5,7 +5,7 @@
 // Shared constants for Level 1 · Phase 1 (Cobalt Mine Entrance)
 
 const WORLD = {
-  WIDTH: 2560,
+  WIDTH: 4560,
   HEIGHT: 720,
   GROUND_Y: 560,
   KILL_Y: 790,
@@ -501,38 +501,61 @@ class ParticleSystem {
 }
 
 // --- src\level.js ---
-// Level 1 · Phase 1 — The Cobalt Mine Entrance
+// Level 1 · Phase 1 & Phase 2 — The Cobalt Mine Entrance & Deep Gallery
 
 function createLevel1Phase1() {
   const g = WORLD.GROUND_Y;
 
   return {
-    id: "lvl1-p1",
-    name: "Level 1 · Phase 1 — The Cobalt Entrance",
+    id: "lvl1-p1-p2",
+    name: "Level 1 · Phase 1 & 2 — Cobalt Mine",
+    phase2StartX: 2400,
     width: WORLD.WIDTH,
     height: WORLD.HEIGHT,
 
-    // Solid terrain blocks (floor slabs, elevated rock ledges, cave ceiling & walls)
+    // Solid terrain blocks (floor slabs, elevated rock ledges, floating stone slabs, crates, beams, ceiling & walls)
     solids: [
+      // --- PHASE 1: MINE ENTRANCE ---
       // Main exterior + mine entrance floor up to the shallow maintenance pit
       { x: 0, y: g, w: 1210, h: 260, surface: "stone", kind: "ground" },
-      // Floor across after the maintenance pit to the Phase 2 bulkhead
-      { x: 1365, y: g, w: 1200, h: 260, surface: "stone", kind: "ground" },
+      // Floor across after the maintenance pit up to Phase 2 Gap A
+      { x: 1365, y: g, w: 1305, h: 260, surface: "stone", kind: "ground" },
 
       // Left boundary cliff wall (above the portal entrance apron)
       { x: -80, y: 0, w: 110, h: g, surface: "stone", kind: "wall" },
-
-      // Right boundary rock & bulkhead frame
-      { x: 2475, y: 0, w: 160, h: g + 40, surface: "stone", kind: "wall" },
-
       // Low rocky step just inside the tunnel for jump feel testing
       { x: 850, y: g - 48, w: 150, h: 48, surface: "stone", kind: "ledge" },
-      // Timber supply crate stack on far side of pit
+      // Timber supply crate stack on far side of Phase 1 pit
       { x: 1620, y: g - 56, w: 68, h: 56, surface: "wood", kind: "crate" },
       { x: 1692, y: g - 38, w: 48, h: 38, surface: "wood", kind: "crate" },
 
-      // Slight rock ceiling mass once inside the mine (portal mouth is open on the left x < 340)
-      { x: 350, y: 0, w: 2210, h: 124, surface: "stone", kind: "ceiling" },
+      // --- PHASE 2: DEEP GALLERY (PLATFORMS, GAPS & OBSTACLES) ---
+      // Obstacle barricade crate right after CP-02 before Gap A
+      { x: 2580, y: g - 42, w: 44, h: 42, surface: "wood", kind: "crate" },
+
+      // Island platform between Gap A (2670..2820) and Gap B (3105..3530)
+      { x: 2820, y: g, w: 285, h: 260, surface: "stone", kind: "ground" },
+      // Low overhead rock beam (crouch under with S/Down OR jump over via wooden step)
+      { x: 2900, y: g - 118, w: 130, h: 72, surface: "stone", kind: "beam" },
+
+      // Floating stone platforms across Gap B (Twin Chasm: 3105..3530)
+      { x: 3180, y: g - 52, w: 110, h: 32, surface: "stone", kind: "floating" },
+      { x: 3355, y: g - 104, w: 115, h: 32, surface: "stone", kind: "floating" },
+
+      // Mid-gallery deck between Gap B (3105..3530) and Gap C (3845..4235)
+      { x: 3530, y: g, w: 315, h: 260, surface: "stone", kind: "ground" },
+      // Stepped timber crate obstacle trio with fault crystals between crates 1 & 2
+      { x: 3600, y: g - 38, w: 46, h: 38, surface: "wood", kind: "crate" },
+      { x: 3688, y: g - 68, w: 50, h: 68, surface: "wood", kind: "crate" },
+      { x: 3778, y: g - 38, w: 46, h: 38, surface: "wood", kind: "crate" },
+
+      // Finish deck after Gap C (Excavation Rift: 3845..4235) leading to Phase 3 bulkhead
+      { x: 4235, y: g, w: 340, h: 260, surface: "stone", kind: "ground" },
+      // Right boundary rock & Phase 3 bulkhead frame
+      { x: 4480, y: 0, w: 160, h: g + 40, surface: "stone", kind: "wall" },
+
+      // Continuous rock ceiling once inside the mine (portal mouth is open on the left x < 340)
+      { x: 350, y: 0, w: 4220, h: 124, surface: "stone", kind: "ceiling" },
       // Sloped-look stepped stone arch right over the entrance mouth
       { x: 290, y: 0, w: 90, h: 166, surface: "stone", kind: "ceiling" },
       { x: 240, y: 0, w: 72, h: 118, surface: "stone", kind: "ceiling" },
@@ -541,15 +564,69 @@ function createLevel1Phase1() {
 
     // One-way wooden catwalks & scaffolding (jump up from below, press S/Down + Space to drop through)
     oneWayPlatforms: [
+      // Phase 1 catwalks
       { x: 640, y: g - 102, w: 175, h: 18, surface: "wood" },
       { x: 960, y: g - 132, w: 205, h: 18, surface: "wood" },
-      { x: 1215, y: g - 84, w: 145, h: 18, surface: "wood" }, // Timber bridge option over the pit
+      { x: 1215, y: g - 84, w: 145, h: 18, surface: "wood" }, // Timber bridge option over Phase 1 pit
       { x: 1460, y: g - 104, w: 175, h: 18, surface: "wood" },
       { x: 1875, y: g - 102, w: 210, h: 18, surface: "wood" },
       { x: 2140, y: g - 172, w: 145, h: 18, surface: "wood" },
+
+      // Phase 2 scaffolding & alternate high paths
+      { x: 2838, y: g - 76, w: 54, h: 16, surface: "wood" }, // Step up onto the overhead rock beam
+      { x: 3855, y: g - 122, w: 96, h: 18, surface: "wood" }, // High route entry across Gap C
+      { x: 4118, y: g - 122, w: 104, h: 18, surface: "wood" }, // High route exit across Gap C
     ],
 
-    // Checkpoints (CP-01 is the starting checkpoint at the mine entrance, active from frame 1)
+    // Moving mining lift platforms (carry the player smoothly!)
+    movingPlatforms: [
+      // Horizontal lower shuttle across Gap C
+      {
+        id: "lift-h1",
+        x: 3875,
+        y: g - 28,
+        w: 112,
+        h: 20,
+        startX: 3875,
+        endX: 4075,
+        startY: g - 28,
+        endY: g - 28,
+        speed: 0.95,
+        phase: 0,
+        dx: 0,
+        dy: 0,
+        surface: "wood",
+        axis: "x",
+      },
+      // Vertical upper elevator in middle of Gap C
+      {
+        id: "lift-v1",
+        x: 3985,
+        y: g - 122,
+        w: 96,
+        h: 18,
+        startX: 3985,
+        endX: 3985,
+        startY: g - 165,
+        endY: g - 58,
+        speed: 1.15,
+        phase: 1.4,
+        dx: 0,
+        dy: 0,
+        surface: "wood",
+        axis: "y",
+      },
+    ],
+
+    // Chasm gaps (used to render deep abyss gradient & warning edge markers)
+    gaps: [
+      { x1: 1210, x2: 1365, label: "PIT" },
+      { x1: 2670, x2: 2820, label: "GAP A" },
+      { x1: 3105, x2: 3530, label: "GAP B" },
+      { x1: 3845, x2: 4235, label: "GAP C" },
+    ],
+
+    // Checkpoints (CP-01 active at start; CP-02 activates when entering Phase 2)
     checkpoints: [
       {
         id: "CP-01",
@@ -561,17 +638,27 @@ function createLevel1Phase1() {
         pulse: 0,
         activationFlash: 1,
       },
+      {
+        id: "CP-02",
+        label: "Deep Gallery",
+        x: 2495,
+        y: g,
+        active: false,
+        isStarting: false,
+        pulse: 0,
+        activationFlash: 0,
+      },
     ],
 
-    // In-world hazards so the health system can be tested organically right in Phase 1
+    // In-world hazards
     hazards: [
-      // Unstable crimson fault-crystal cluster inside the shallow recess / walkway
       { x: 1035, y: g - 28, w: 96, h: 28, damage: 25, kind: "fault_crystals" },
-      // Second fault-crystal patch near the deeper cavern approach
       { x: 1965, y: g - 28, w: 112, h: 28, damage: 25, kind: "fault_crystals" },
+      // Phase 2 obstacle hazard tucked between Crate 1 and Crate 2 on mid-gallery deck
+      { x: 3646, y: g - 24, w: 42, h: 24, damage: 25, kind: "fault_crystals" },
     ],
 
-    // Vitality / bio-crystal heal pickups (respawn when player resets/respawns)
+    // Vitality / bio-crystal heal pickups
     pickups: [
       {
         id: "heal-1",
@@ -591,6 +678,24 @@ function createLevel1Phase1() {
         collected: false,
         phase: 2.1,
       },
+      {
+        id: "heal-3",
+        x: 3412,
+        y: g - 144,
+        baseY: g - 144,
+        heal: 35,
+        collected: false,
+        phase: 1.2,
+      },
+      {
+        id: "heal-4",
+        x: 4330,
+        y: g - 44,
+        baseY: g - 44,
+        heal: 50,
+        collected: false,
+        phase: 3.1,
+      },
     ],
 
     // Structural timber support beams spanning tunnel depth
@@ -602,7 +707,13 @@ function createLevel1Phase1() {
       { x: 1410, w: 22 },
       { x: 1755, w: 22 },
       { x: 2095, w: 22 },
-      { x: 2385, w: 22 },
+      { x: 2375, w: 22 },
+      { x: 2635, w: 22 },
+      { x: 3060, w: 22 },
+      { x: 3555, w: 22 },
+      { x: 3825, w: 22 },
+      { x: 4255, w: 22 },
+      { x: 4415, w: 22 },
     ],
 
     // Hanging oil lanterns with gentle pendulum sway
@@ -614,7 +725,14 @@ function createLevel1Phase1() {
       { x: 1421, y: 124, cordLen: 108, phase: 3.4, radius: 185 },
       { x: 1766, y: 124, cordLen: 96, phase: 2.1, radius: 180 },
       { x: 2106, y: 124, cordLen: 104, phase: 4.0, radius: 190 },
-      { x: 2396, y: 124, cordLen: 86, phase: 1.1, radius: 175 },
+      { x: 2386, y: 124, cordLen: 82, phase: 1.1, radius: 190 },
+      { x: 2646, y: 124, cordLen: 94, phase: 2.3, radius: 185 },
+      { x: 3071, y: 124, cordLen: 100, phase: 0.7, radius: 195 },
+      { x: 3330, y: 124, cordLen: 88, phase: 3.1, radius: 205 },
+      { x: 3566, y: 124, cordLen: 96, phase: 1.9, radius: 185 },
+      { x: 3836, y: 124, cordLen: 92, phase: 4.2, radius: 195 },
+      { x: 4035, y: 124, cordLen: 74, phase: 2.6, radius: 210 },
+      { x: 4266, y: 124, cordLen: 92, phase: 0.5, radius: 190 },
     ],
 
     // Decorative glowing cobalt ore crystal veins embedded in walls/ceiling/floor
@@ -627,6 +745,13 @@ function createLevel1Phase1() {
       { x: 1845, y: 124, scale: 0.9, angle: 0.16, onCeiling: true },
       { x: 2195, y: g, scale: 1.25, angle: 0.08, onCeiling: false },
       { x: 2335, y: 124, scale: 1.0, angle: -0.22, onCeiling: true },
+      { x: 2740, y: 124, scale: 1.0, angle: 0.15, onCeiling: true },
+      { x: 2965, y: g - 118, scale: 0.85, angle: -0.12, onCeiling: false },
+      { x: 3260, y: 124, scale: 1.2, angle: -0.16, onCeiling: true },
+      { x: 3440, y: 124, scale: 0.9, angle: 0.22, onCeiling: true },
+      { x: 3740, y: 124, scale: 1.05, angle: -0.08, onCeiling: true },
+      { x: 4035, y: 124, scale: 1.15, angle: 0.1, onCeiling: true },
+      { x: 4385, y: g, scale: 1.2, angle: -0.14, onCeiling: false },
     ],
 
     // Hanging stalactites along ceiling
@@ -643,31 +768,57 @@ function createLevel1Phase1() {
       { x: 1895, w: 30, h: 62 },
       { x: 2010, w: 24, h: 46 },
       { x: 2250, w: 44, h: 86 },
+      { x: 2560, w: 30, h: 58 },
+      { x: 2780, w: 38, h: 74 },
+      { x: 3175, w: 34, h: 66 },
+      { x: 3390, w: 44, h: 88 },
+      { x: 3655, w: 28, h: 56 },
+      { x: 3930, w: 36, h: 72 },
+      { x: 4165, w: 40, h: 78 },
+      { x: 4350, w: 26, h: 52 },
     ],
 
     // Rail tracks & minecarts
     railSegments: [
       { x1: 110, x2: 1205, y: g },
-      { x1: 1372, x2: 2450, y: g },
+      { x1: 1372, x2: 2664, y: g },
+      { x1: 2824, x2: 3100, y: g },
+      { x1: 3534, x2: 3840, y: g },
+      { x1: 4240, x2: 4460, y: g },
     ],
     minecarts: [
       { x: 710, y: g, loaded: true, angle: 0 },
       { x: 1790, y: g, loaded: true, angle: 0 },
+      { x: 2875, y: g, loaded: false, angle: 0 },
     ],
 
     // Signage & environmental storytelling props
     signs: [
       { x: 215, y: g, title: "SECTOR 01", sub: "COBALT SHAFT" },
       { x: 1152, y: g, title: "CAUTION", sub: "FAULT SHAFT AHEAD" },
+      { x: 2628, y: g, title: "GAP A", sub: "JUMP OR FALL" },
+      { x: 2862, y: g, title: "LOW BEAM", sub: "CROUCH [S] / JUMP" },
+      { x: 3560, y: g, title: "CAUTION", sub: "OBSTACLE RUN" },
+      { x: 3826, y: g, title: "MOVING LIFT", sub: "GAP C CROSSING" },
     ],
 
-    // Phase 2 sealed bulkhead door at far right
+    // Open transition archway between Phase 1 and Phase 2
+    phaseArch: {
+      x: 2395,
+      y: g - 178,
+      w: 58,
+      h: 178,
+      label: "PHASE 2",
+      sub: "DEEP GALLERY",
+    },
+
+    // Sealed Phase 3 bulkhead door at far right
     exitGate: {
-      x: 2436,
+      x: 4442,
       y: g - 168,
       w: 52,
       h: 168,
-      label: "PHASE 2",
+      label: "PHASE 3",
       sub: "SEALED",
     },
 
@@ -695,6 +846,8 @@ class Player {
     // Movement state
     this.grounded = false;
     this.currentSurface = "stone";
+    this.standingPlatform = null;
+    this.lastCollision = "ground";
     this.crouching = false;
     this.sprinting = false;
     this.coyoteTimer = 0;
@@ -739,6 +892,8 @@ class Player {
     this.vy = 0;
     this.facing = 1;
     this.grounded = true;
+    this.standingPlatform = null;
+    this.lastCollision = "ground";
     this.crouching = false;
     this.sprinting = false;
     this.hp = this.maxHp;
@@ -821,8 +976,18 @@ class Player {
       return;
     }
 
+    // Carry player smoothly if riding a moving mining lift
+    if (this.grounded && this.standingPlatform) {
+      this.x += this.standingPlatform.dx || 0;
+      this.y += this.standingPlatform.dy || 0;
+    }
+
     const moveInput = input.moveX;
-    const wantsCrouch = input.crouch && this.grounded;
+    let wantsCrouch = input.crouch && this.grounded;
+    // Prevent standing up directly inside a low ceiling beam
+    if (!wantsCrouch && this.crouching && !this.canStandUp(level)) {
+      wantsCrouch = true;
+    }
     const targetH = wantsCrouch ? PLAYER.CROUCH_HEIGHT : PLAYER.HEIGHT;
 
     // Adjust feet position cleanly when crouching/standing
@@ -899,16 +1064,22 @@ class Player {
     this.vy = Math.min(WORLD.MAX_FALL_SPEED, this.vy + WORLD.GRAVITY * dt);
 
     // Horizontal move & solid collision
+    this.sideHit = null;
     this.x += this.vx * dt;
     this.resolveHorizontal(level);
 
-    // Vertical move & solid + one-way collision
+    // Vertical move & solid + one-way + moving platform collision
     const wasGrounded = this.grounded;
     const prevBottom = this.bottom;
     const prevVy = this.vy;
+    const prevPlatform = this.standingPlatform;
     this.y += this.vy * dt;
     this.grounded = false;
-    this.resolveVertical(level, prevBottom);
+    this.standingPlatform = null;
+    this.resolveVertical(level, prevBottom, prevPlatform);
+    if (this.sideHit) {
+      this.lastCollision = this.sideHit;
+    }
 
     // Landing feedback
     if (!wasGrounded && this.grounded) {
@@ -955,12 +1126,40 @@ class Player {
     this.headlampAngle += (targetLampAngle - this.headlampAngle) * Math.min(1, dt * 10);
   }
 
+  canStandUp(level) {
+    const standRect = {
+      x: this.x + 1,
+      y: this.bottom - PLAYER.HEIGHT,
+      w: this.w - 2,
+      h: PLAYER.HEIGHT - this.h,
+    };
+    for (const s of level.solids) {
+      if (
+        standRect.x < s.x + s.w &&
+        standRect.x + standRect.w > s.x &&
+        standRect.y < s.y + s.h &&
+        standRect.y + standRect.h > s.y
+      ) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   isStandingOnOneWay(level) {
     const footY = this.bottom;
     for (const p of level.oneWayPlatforms) {
       const overlapX = this.x + this.w > p.x + 2 && this.x < p.x + p.w - 2;
       if (overlapX && Math.abs(footY - p.y) <= 6) {
         return true;
+      }
+    }
+    if (level.movingPlatforms) {
+      for (const mp of level.movingPlatforms) {
+        const overlapX = this.x + this.w > mp.x + 2 && this.x < mp.x + mp.w - 2;
+        if (overlapX && Math.abs(footY - mp.y) <= 8) {
+          return true;
+        }
       }
     }
     return false;
@@ -971,31 +1170,37 @@ class Player {
     if (this.x < 30) {
       this.x = 30;
       this.vx = 0;
+      this.sideHit = "wall";
     }
     for (const s of level.solids) {
       if (!this.overlaps(s)) continue;
       if (this.vx > 0) {
         this.x = s.x - this.w;
         this.vx = 0;
+        this.sideHit = s.kind || "wall";
       } else if (this.vx < 0) {
         this.x = s.x + s.w;
         this.vx = 0;
+        this.sideHit = s.kind || "wall";
       }
     }
   }
 
-  resolveVertical(level, prevBottom) {
-    // Solid geometry
+  resolveVertical(level, prevBottom, prevPlatform = null) {
+    // Solid geometry (ground slabs, ledges, crates, pillars, floating stone slabs, beams, ceilings)
     for (const s of level.solids) {
       if (!this.overlaps(s)) continue;
       if (this.vy >= 0) {
         this.y = s.y - this.h;
         this.vy = 0;
         this.grounded = true;
+        this.standingPlatform = null;
         this.currentSurface = s.surface || "stone";
+        this.lastCollision = s.kind || "ground";
       } else {
         this.y = s.y + s.h;
         this.vy = 0;
+        this.lastCollision = "ceiling";
       }
     }
 
@@ -1007,7 +1212,25 @@ class Player {
           this.y = p.y - this.h;
           this.vy = 0;
           this.grounded = true;
+          this.standingPlatform = null;
           this.currentSurface = p.surface || "wood";
+          this.lastCollision = "oneway";
+        }
+      }
+    }
+
+    // Moving mining lift platforms (one-way top with carry-tracking)
+    if (level.movingPlatforms && this.vy >= 0 && this.dropThroughTimer <= 0) {
+      for (const mp of level.movingPlatforms) {
+        const overlapX = this.x + this.w > mp.x + 2 && this.x < mp.x + mp.w - 2;
+        const tolerance = prevPlatform === mp ? 14 : 9;
+        if (overlapX && prevBottom <= mp.y + tolerance + Math.max(0, -(mp.dy || 0)) && this.bottom >= mp.y - (prevPlatform === mp ? 4 : 0)) {
+          this.y = mp.y - this.h;
+          this.vy = 0;
+          this.grounded = true;
+          this.standingPlatform = mp;
+          this.currentSurface = mp.surface || "wood";
+          this.lastCollision = "moving";
         }
       }
     }
@@ -1036,7 +1259,7 @@ class GameRenderer {
     this.dpr = 1;
 
     // Deterministic stone specks so textures never shimmer
-    this.rockSpecs = this._generateRockSpecks(240);
+    this.rockSpecs = this._generateRockSpecks(420);
   }
 
   _generateRockSpecks(count) {
@@ -1070,7 +1293,7 @@ class GameRenderer {
 
   render(state) {
     const { ctx } = this;
-    const { level, player, particles, camera, time, screenShake, activeCheckpoint } = state;
+    const { level, player, particles, camera, time, screenShake, activeCheckpoint, showHitboxes } = state;
 
     ctx.save();
     ctx.setTransform(this.dpr * this.scale, 0, 0, this.dpr * this.scale, 0, 0);
@@ -1124,16 +1347,30 @@ class GameRenderer {
       this._drawMinecart(ctx, cart, time);
     }
 
-    // 10. Solid rock terrain & crates
+    // 10. Solid rock terrain, pillars, floating slabs, beams & crates
     this._drawSolids(ctx, level.solids, level.stalactites);
 
-    // 11. Maintenance shaft abyss glow under the pit gap
-    this._drawPitDepth(ctx, 1210, 1365, WORLD.GROUND_Y, time);
+    // 11. Abyss glow & warning strips under every chasm gap
+    if (level.gaps) {
+      for (const gap of level.gaps) {
+        this._drawPitDepth(ctx, gap.x1, gap.x2, WORLD.GROUND_Y, time);
+      }
+    }
 
     // 12. One-way wooden catwalk platforms
     this._drawOneWayPlatforms(ctx, level.oneWayPlatforms);
 
-    // 13. Sealed Phase 2 bulkhead exit gate
+    // 12b. Moving mining lift platforms (Phase 2)
+    if (level.movingPlatforms) {
+      this._drawMovingPlatforms(ctx, level.movingPlatforms);
+    }
+
+    // 12c. Open Phase 2 transition archway
+    if (level.phaseArch) {
+      this._drawPhaseArch(ctx, level.phaseArch, time);
+    }
+
+    // 13. Sealed Phase 3 bulkhead exit gate
     this._drawExitGate(ctx, level.exitGate, time);
 
     // 14. Hazards (unstable crimson fault crystals)
@@ -1166,6 +1403,11 @@ class GameRenderer {
 
     // 19. Particles & dust motes
     particles.render(ctx);
+
+    // 19b. Optional collision hitbox overlay for verifying jumping, landing & obstacles
+    if (showHitboxes) {
+      this._drawHitboxes(ctx, level, player);
+    }
 
     ctx.restore();
 
@@ -1227,7 +1469,7 @@ class GameRenderer {
     // Mid-far rocky arches inside the cavern
     ctx.fillStyle = "#0e1622";
     const startX = 280 - camX * 0.35;
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 16; i++) {
       const px = startX + i * 240;
       const py = 95 - camY * 0.25;
       ctx.beginPath();
@@ -1256,13 +1498,14 @@ class GameRenderer {
       ctx.fillRect(s.x, s.y, s.w, s.h);
     }
 
-    // Subtle distant cobalt glow near right bulkhead
+    // Subtle distant cobalt glow near far bulkhead
     const glow = 0.14 + Math.sin(time * 2.1) * 0.03;
-    const endGlow = ctx.createRadialGradient(2445, WORLD.GROUND_Y - 88, 12, 2445, WORLD.GROUND_Y - 88, 220);
+    const endX = level.exitGate ? level.exitGate.x + 10 : level.width - 100;
+    const endGlow = ctx.createRadialGradient(endX, WORLD.GROUND_Y - 88, 12, endX, WORLD.GROUND_Y - 88, 220);
     endGlow.addColorStop(0, `rgba(63, 162, 255, ${glow.toFixed(3)})`);
     endGlow.addColorStop(1, "rgba(63, 162, 255, 0)");
     ctx.fillStyle = endGlow;
-    ctx.fillRect(2220, 260, 320, 320);
+    ctx.fillRect(endX - 220, 260, 320, 320);
   }
 
   _drawEntranceRays(ctx, time) {
@@ -1549,18 +1792,29 @@ class GameRenderer {
       ctx.fillStyle = grad;
       ctx.fillRect(s.x, s.y, s.w, s.h);
 
-      // Crisp top highlight rim on walkable floors & ledges
-      if (s.kind === "ground" || s.kind === "ledge") {
+      // Crisp top highlight rim on walkable floors, ledges, floating slabs & overhead beams
+      if (s.kind === "ground" || s.kind === "ledge" || s.kind === "floating" || s.kind === "beam") {
         ctx.fillStyle = PALETTE.rockRim;
         ctx.fillRect(s.x, s.y, s.w, 5);
-        ctx.fillStyle = "rgba(139, 224, 255, 0.14)";
+        ctx.fillStyle = "rgba(139, 224, 255, 0.18)";
         ctx.fillRect(s.x, s.y, s.w, 2);
 
         // Flagstone cracks
         ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
         for (let cx = s.x + 28; cx < s.x + s.w - 16; cx += 62) {
-          ctx.fillRect(cx, s.y + 6, 2, 14);
+          ctx.fillRect(cx, s.y + 6, 2, Math.min(14, s.h - 10));
         }
+      }
+
+      // Bottom edge bevel + warning trim on suspended floating slabs & crouch beams
+      if (s.kind === "floating" || s.kind === "beam") {
+        ctx.fillStyle = PALETTE.rockDark;
+        ctx.fillRect(s.x, s.y + s.h - 6, s.w, 6);
+        ctx.fillStyle = s.kind === "beam" ? "rgba(247, 178, 75, 0.55)" : "rgba(122, 211, 255, 0.25)";
+        ctx.fillRect(s.x + 2, s.y + s.h - 3, s.w - 4, 2);
+        ctx.strokeStyle = "rgba(0, 0, 0, 0.35)";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(s.x, s.y, s.w, s.h);
       }
 
       // Bottom edge contour on ceiling masses
@@ -1614,6 +1868,143 @@ class GameRenderer {
       ctx.fillRect(p.x + 4, p.y + 5, 4, 4);
       ctx.fillRect(p.x + p.w - 8, p.y + 5, 4, 4);
     }
+  }
+
+  _drawMovingPlatforms(ctx, platforms) {
+    for (const mp of platforms) {
+      // Guide rail / cable track showing travel range
+      ctx.save();
+      ctx.strokeStyle = "rgba(122, 211, 255, 0.28)";
+      ctx.setLineDash([6, 6]);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      if (mp.axis === "x") {
+        ctx.moveTo(mp.startX + 10, mp.y + mp.h * 0.5);
+        ctx.lineTo(mp.endX + mp.w - 10, mp.y + mp.h * 0.5);
+      } else {
+        ctx.moveTo(mp.x + mp.w * 0.5, mp.startY);
+        ctx.lineTo(mp.x + mp.w * 0.5, mp.endY + mp.h);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      // Iron cable to ceiling for vertical lift
+      if (mp.axis === "y") {
+        ctx.fillStyle = "#48596e";
+        ctx.fillRect(mp.x + mp.w * 0.5 - 2, 124, 4, mp.y - 124);
+      }
+
+      // Steel-trimmed lift deck
+      ctx.fillStyle = "#1b2634";
+      ctx.fillRect(mp.x, mp.y, mp.w, mp.h);
+      ctx.fillStyle = "#4f6f94";
+      ctx.fillRect(mp.x + 2, mp.y, mp.w - 4, 4);
+      ctx.fillStyle = PALETTE.timberMid;
+      ctx.fillRect(mp.x + 4, mp.y + 4, mp.w - 8, mp.h - 8);
+
+      // Animated-style amber industrial edge markers
+      ctx.fillStyle = "#f7b24b";
+      ctx.fillRect(mp.x + 3, mp.y + mp.h - 4, 12, 3);
+      ctx.fillRect(mp.x + mp.w - 15, mp.y + mp.h - 4, 12, 3);
+
+      // Corner rivets
+      ctx.fillStyle = "#9ec4ec";
+      ctx.fillRect(mp.x + 5, mp.y + 6, 3, 3);
+      ctx.fillRect(mp.x + mp.w - 8, mp.y + 6, 3, 3);
+    }
+  }
+
+  _drawPhaseArch(ctx, arch, time) {
+    const pulse = 0.72 + Math.sin(time * 2.4) * 0.25;
+    // Open archway steel pillars
+    ctx.fillStyle = "#222d3d";
+    ctx.fillRect(arch.x - 10, arch.y, 12, arch.h);
+    ctx.fillRect(arch.x + arch.w - 2, arch.y, 12, arch.h);
+    ctx.fillStyle = "#314258";
+    ctx.fillRect(arch.x - 12, arch.y - 10, arch.w + 24, 14);
+
+    // Overhead illuminated sign plate
+    ctx.fillStyle = "#0e1724";
+    ctx.strokeStyle = `rgba(122, 211, 255, ${(0.55 * pulse).toFixed(3)})`;
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(arch.x - 24, arch.y - 46, arch.w + 48, 32);
+    ctx.strokeRect(arch.x - 24, arch.y - 46, arch.w + 48, 32);
+
+    ctx.textAlign = "center";
+    ctx.font = '700 10px ui-monospace, "Cascadia Mono", Consolas, monospace';
+    ctx.fillStyle = "#8be0ff";
+    ctx.fillText(arch.label, arch.x + arch.w * 0.5, arch.y - 32);
+    ctx.font = '600 9px ui-monospace, "Cascadia Mono", Consolas, monospace';
+    ctx.fillStyle = "#3ee2a8";
+    ctx.fillText(arch.sub, arch.x + arch.w * 0.5, arch.y - 20);
+  }
+
+  _drawHitboxes(ctx, level, player) {
+    ctx.save();
+    ctx.lineWidth = 1.5;
+    ctx.font = '700 9px ui-monospace, "Cascadia Mono", Consolas, monospace';
+    ctx.textAlign = "left";
+
+    // Solid terrain & obstacles (blue)
+    for (const s of level.solids) {
+      ctx.strokeStyle = s.kind === "crate" || s.kind === "beam" || s.kind === "floating"
+        ? "rgba(96, 196, 255, 0.95)"
+        : "rgba(96, 158, 255, 0.65)";
+      ctx.fillStyle = "rgba(63, 162, 255, 0.08)";
+      ctx.fillRect(s.x, s.y, s.w, s.h);
+      ctx.strokeRect(s.x, s.y, s.w, s.h);
+      if (s.kind === "crate" || s.kind === "beam" || s.kind === "floating") {
+        ctx.fillStyle = "#9ad8ff";
+        ctx.fillText(s.kind.toUpperCase(), s.x + 3, s.y + 10);
+      }
+    }
+
+    // One-way catwalks (amber)
+    for (const p of level.oneWayPlatforms) {
+      ctx.strokeStyle = "rgba(247, 178, 75, 0.95)";
+      ctx.fillStyle = "rgba(247, 178, 75, 0.14)";
+      ctx.fillRect(p.x, p.y, p.w, p.h);
+      ctx.strokeRect(p.x, p.y, p.w, p.h);
+      ctx.fillStyle = "#ffd082";
+      ctx.fillText("1-WAY", p.x + 3, p.y - 3);
+    }
+
+    // Moving platforms (cyan)
+    if (level.movingPlatforms) {
+      for (const mp of level.movingPlatforms) {
+        ctx.strokeStyle = "rgba(62, 226, 168, 0.95)";
+        ctx.fillStyle = "rgba(62, 226, 168, 0.16)";
+        ctx.fillRect(mp.x, mp.y, mp.w, mp.h);
+        ctx.strokeRect(mp.x, mp.y, mp.w, mp.h);
+        ctx.fillStyle = "#8af2ce";
+        ctx.fillText("LIFT", mp.x + 3, mp.y - 3);
+      }
+    }
+
+    // Hazards (red)
+    for (const h of level.hazards) {
+      ctx.strokeStyle = "rgba(255, 79, 100, 0.95)";
+      ctx.fillStyle = "rgba(255, 79, 100, 0.2)";
+      ctx.fillRect(h.x, h.y, h.w, h.h);
+      ctx.strokeRect(h.x, h.y, h.w, h.h);
+    }
+
+    // Player collision AABB + grounded sensor strip
+    ctx.strokeStyle = "#fff066";
+    ctx.fillStyle = "rgba(255, 240, 102, 0.14)";
+    ctx.fillRect(player.x, player.y, player.w, player.h);
+    ctx.strokeRect(player.x, player.y, player.w, player.h);
+    ctx.fillStyle = player.grounded ? "#3ee2a8" : "#ff6b7d";
+    ctx.fillRect(player.x + 2, player.bottom - 2, player.w - 4, 3);
+    ctx.fillStyle = "#fff066";
+    ctx.fillText(
+      `${player.grounded ? "GROUND" : "AIR"}:${player.lastCollision}`,
+      player.x - 10,
+      player.y - 5
+    );
+
+    ctx.restore();
   }
 
   _drawExitGate(ctx, gate, time) {
@@ -2055,9 +2446,11 @@ class CobaltGame {
     this.player = new Player(this.level.spawn.x, this.level.spawn.y);
     this.player.resetAt(this.activeCheckpoint);
 
-    this.particles.seedAmbientMotes(this.level.width, this.level.height, 84);
+    this.particles.seedAmbientMotes(this.level.width, this.level.height, 140);
 
     this.started = false;
+    this.showHitboxes = false;
+    this.currentPhase = 1;
     this.time = 0;
     this.hitstopTimer = 0;
     this.screenShake = 0;
@@ -2077,6 +2470,9 @@ class CobaltGame {
       }
       if (code === "KeyT" && this.ui.onToggleDebugShortcut) {
         this.ui.onToggleDebugShortcut();
+      }
+      if (code === "KeyH" && this.ui.onToggleHitboxShortcut) {
+        this.ui.onToggleHitboxShortcut();
       }
     });
 
@@ -2130,7 +2526,8 @@ class CobaltGame {
       return;
     }
 
-    // Always animate dust motes & checkpoint ambience even behind start overlay
+    // Always animate dust motes, moving lifts & checkpoint ambience
+    this._updateMovingPlatforms(dt);
     this.particles.update(dt, this.level.width, this.level.height);
 
     if (!this.started) {
@@ -2200,11 +2597,23 @@ class CobaltGame {
         }
       }
 
-      // Check starting checkpoint manual re-sync
+      // Checkpoints: auto-activate when walking across OR manual re-sync with E
       for (const cp of this.level.checkpoints) {
         const dist = Math.hypot(this.player.centerX - cp.x, this.player.bottom - cp.y);
-        if (dist < 88 && this.input.interactPressed) {
+        if (!cp.active && dist < 56) {
           this.activateCheckpoint(cp);
+        } else if (dist < 88 && this.input.interactPressed) {
+          this.activateCheckpoint(cp);
+        }
+      }
+
+      // Dynamic Phase 1 / Phase 2 banner transition
+      const nextPhase = this.player.centerX >= (this.level.phase2StartX || 2400) ? 2 : 1;
+      if (nextPhase !== this.currentPhase) {
+        this.currentPhase = nextPhase;
+        if (this.ui.onPhaseChange) this.ui.onPhaseChange(nextPhase);
+        if (nextPhase === 2 && this.ui.onToast) {
+          this.ui.onToast("PHASE 2 · DEEP GALLERY", "info");
         }
       }
     }
@@ -2239,10 +2648,43 @@ class CobaltGame {
     this._emitHud();
   }
 
+  _updateMovingPlatforms(dt) {
+    if (!this.level.movingPlatforms) return;
+    for (const mp of this.level.movingPlatforms) {
+      const prevX = mp.x;
+      const prevY = mp.y;
+      const t = 0.5 - 0.5 * Math.cos(this.time * mp.speed + mp.phase);
+      mp.x = mp.startX + (mp.endX - mp.startX) * t;
+      mp.y = mp.startY + (mp.endY - mp.startY) * t;
+      mp.dx = mp.x - prevX;
+      mp.dy = mp.y - prevY;
+    }
+  }
+
+  toggleHitboxes() {
+    this.showHitboxes = !this.showHitboxes;
+    return this.showHitboxes;
+  }
+
+  goToPhase2() {
+    this.sound.unlock();
+    if (!this.started) this.start();
+    const cp2 = this.level.checkpoints[1];
+    if (!cp2) return;
+    this.activateCheckpoint(cp2);
+    this.player.resetAt(cp2);
+    this.currentPhase = 2;
+    if (this.ui.onPhaseChange) this.ui.onPhaseChange(2);
+    this._snapCamera();
+    this._emitHud();
+  }
+
   resetPhase() {
     this.level = createLevel1Phase1();
     this.activeCheckpoint = this.level.checkpoints[0];
-    this.respawnAtCheckpoint("PHASE 1 RESET · CP-01 ACTIVE");
+    this.currentPhase = 1;
+    if (this.ui.onPhaseChange) this.ui.onPhaseChange(1);
+    this.respawnAtCheckpoint("LEVEL RESET · CP-01 ACTIVE");
   }
 
   testDamage(amount = 25) {
@@ -2318,7 +2760,7 @@ class CobaltGame {
     if (!this.ui.onHudUpdate) return;
     const x = Math.round(this.player.centerX);
     const y = Math.round(this.player.bottom);
-    const key = `${this.player.hp}|${this.activeCheckpoint.id}|${x}|${y}|${this.player.state}`;
+    const key = `${this.player.hp}|${this.activeCheckpoint.id}|${x}|${y}|${this.player.state}|${this.player.lastCollision}|${this.currentPhase}`;
     if (this._lastHudKey === key) return;
     this._lastHudKey = key;
     this.ui.onHudUpdate({
@@ -2328,6 +2770,8 @@ class CobaltGame {
       x,
       y,
       state: this.player.state,
+      collision: this.player.lastCollision,
+      phase: this.currentPhase,
     });
   }
 
@@ -2340,6 +2784,7 @@ class CobaltGame {
       time: this.time,
       screenShake: this.screenShake,
       activeCheckpoint: this.activeCheckpoint,
+      showHitboxes: this.showHitboxes,
     });
   }
 
@@ -2367,8 +2812,11 @@ const hpBarDamage = document.getElementById("hp-bar-damage");
 const hpProgressbar = document.getElementById("hp-progressbar");
 const hpPips = document.getElementById("hp-pips");
 const cpLabel = document.getElementById("checkpoint-label");
+const stageKicker = document.getElementById("stage-kicker");
+const stageTitle = document.getElementById("stage-title");
 const debugPanel = document.getElementById("debug-panel");
 const dbgMeta = document.getElementById("dbg-meta");
+const btnHitboxes = document.getElementById("dbg-hitboxes");
 
 const btnStart = document.getElementById("btn-start");
 const btnAudio = document.getElementById("btn-audio");
@@ -2412,7 +2860,16 @@ const game = new CobaltGame(canvas, {
       respawnOverlay.classList.add("hidden");
     }
   },
-  onHudUpdate: ({ hp, maxHp, checkpoint, x, y, state }) => {
+  onPhaseChange: (phase) => {
+    if (phase === 2) {
+      stageKicker.textContent = "LEVEL 1 · PHASE 2";
+      stageTitle.textContent = "PLATFORMS & OBSTACLES";
+    } else {
+      stageKicker.textContent = "LEVEL 1 · PHASE 1";
+      stageTitle.textContent = "THE COBALT ENTRANCE";
+    }
+  },
+  onHudUpdate: ({ hp, maxHp, checkpoint, x, y, state, collision }) => {
     const pct = Math.max(0, Math.min(100, (hp / maxHp) * 100));
     hpText.textContent = `${hp} / ${maxHp}`;
     hpBarFill.style.width = `${pct}%`;
@@ -2431,11 +2888,18 @@ const game = new CobaltGame(canvas, {
     if (checkpoint) {
       cpLabel.textContent = `${checkpoint.id} · ${checkpoint.label.toUpperCase()} ACTIVE`;
     }
-    dbgMeta.textContent = `POS ${x}, ${y} · STATE ${state}`;
+    dbgMeta.textContent = `POS ${x}, ${y} · ${state} · COL ${collision || "none"}`;
   },
   onToggleAudioShortcut: () => toggleAudio(),
   onToggleDebugShortcut: () => toggleDebug(),
+  onToggleHitboxShortcut: () => toggleHitboxes(),
 });
+
+function toggleHitboxes() {
+  const on = game.toggleHitboxes();
+  btnHitboxes.textContent = on ? "HITBOXES: ON" : "HITBOXES: OFF";
+  btnHitboxes.classList.toggle("active", on);
+}
 
 function toggleAudio() {
   game.sound.unlock();
@@ -2461,6 +2925,8 @@ document.getElementById("dbg-dmg-25").addEventListener("click", () => game.testD
 document.getElementById("dbg-heal-25").addEventListener("click", () => game.testHeal(25));
 document.getElementById("dbg-kill").addEventListener("click", () => game.testDamage(100));
 document.getElementById("dbg-reset").addEventListener("click", () => game.resetPhase());
+document.getElementById("dbg-p2").addEventListener("click", () => game.goToPhase2());
+btnHitboxes.addEventListener("click", toggleHitboxes);
 
 // Start the live animation loop immediately so the mine entrance glows behind the overlay
 game.run();

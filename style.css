@@ -297,6 +297,12 @@ body {
   background: rgba(63, 162, 255, 0.18);
 }
 
+.debug-actions button.active {
+  border-color: var(--amber);
+  color: var(--amber);
+  background: rgba(247, 178, 75, 0.16);
+}
+
 .debug-meta {
   margin-top: 8px;
   font-family: var(--font-mono);
