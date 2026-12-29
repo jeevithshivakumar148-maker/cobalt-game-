@@ -32,6 +32,8 @@ class CobaltGame {
     this.challengeTimer = 75;
     this.challengeMistakes = 0;
     this.calibrationComplete = false;
+    this.tremorCooldown = 10;
+    this.tremorActive = 0;
     this.time = 0;
     this.hitstopTimer = 0;
     this.screenShake = 0;
@@ -118,6 +120,30 @@ class CobaltGame {
     }
 
     this.runElapsed += dt;
+    if (this.level.levelNumber === 4 && !this.levelCompleted) {
+      if (this.tremorActive > 0) {
+        this.tremorActive = Math.max(0, this.tremorActive - dt);
+        this.screenShake = Math.max(this.screenShake, 0.35);
+        // Magnetic pull gently toward the central extractor dais (x = 960)
+        const dir = 960 >= this.player.centerX ? 1 : -1;
+        this.player.x += dir * 68 * dt;
+        if (Math.random() < 0.35) {
+          this.particles.spawnDust(this.player.centerX, 120, 1, "rgba(139, 224, 255, 0.55)", 140);
+        }
+      } else {
+        this.tremorCooldown -= dt;
+        if (this.tremorCooldown <= 0) {
+          this.tremorCooldown = 12;
+          this.tremorActive = 2.2;
+          this.sound.playDrillStart();
+          this.screenShake = Math.max(this.screenShake, 0.85);
+          if (this.ui.onPhaseChange) this.ui.onPhaseChange(3, 4);
+          if (this.ui.onToast) {
+            this.ui.onToast("MAGNETIC ORE TREMOR · HOLD POSITION!", "warn");
+          }
+        }
+      }
+    }
     if (this.level.levelNumber === 2 && !this.calibrationComplete && this.level.calibrationChallenge) {
       this.challengeTimer = Math.max(0, this.challengeTimer - dt);
       if (this.challengeTimer === 0 && !this.player.dead) {
