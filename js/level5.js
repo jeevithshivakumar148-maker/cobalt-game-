@@ -168,6 +168,38 @@ function createLevel5Phase1() {
       },
     ],
 
+    // Hypsometer arrays in the deepest chamber
+    hypsometerArrays: [
+      { id: "CORE-HA-1", label: "HA-CORE-1", x: 960, y: g, elevation: -185, activated: false },
+      { id: "CORE-HA-2", label: "HA-CORE-2", x: 1860, y: g, elevation: -210, activated: false },
+    ],
+
+    // Dual output systems to reconnect with cobalt
+    outputChutes: [
+      {
+        id: "l5-chute-a",
+        label: "CORE REFINERY",
+        short: "REFINERY",
+        x: 320,
+        y: g,
+        color: "#3fa2ff",
+        glow: "#8be0ff",
+        deposited: 0,
+        capacity: 5,
+      },
+      {
+        id: "l5-chute-b",
+        label: "CORE SMELTER",
+        short: "SMELTER",
+        x: 2220,
+        y: g,
+        color: "#f7b24b",
+        glow: "#ffe09a",
+        deposited: 0,
+        capacity: 5,
+      },
+    ],
+
     // Rich Cobalt Deposits
     cobaltOres: [
       { id: "l5-ore-1", x: 380, y: g - 146, baseY: g - 146, value: 2, collected: false, phase: 0.4 },

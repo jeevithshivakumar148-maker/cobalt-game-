@@ -120,6 +120,20 @@ class CobaltGame {
     }
 
     this.runElapsed += dt;
+    if (this.level.levelNumber === 5) {
+      const tubesOk = this.level.barometricTubes && this.level.barometricTubes.every((t) => t.activated);
+      const hypsOk = this.level.hypsometerArrays && this.level.hypsometerArrays.every((h) => h.activated);
+      const chutesOk = this.level.outputChutes && this.level.outputChutes.every((c) => c.deposited >= 1);
+      if (tubesOk && hypsOk && chutesOk && !this.objectiveComplete) {
+        this.objectiveComplete = true;
+        this.sound.playLevelComplete();
+        if (this.ui.onPhaseChange) this.ui.onPhaseChange(2, 5);
+        if (this.ui.onToast) {
+          this.ui.onToast("ALL CORE SYSTEMS RECONNECTED · EXIT UNLOCKED!", "heal");
+        }
+      }
+    }
+
     if (this.level.levelNumber === 4 && !this.levelCompleted) {
       if (this.tremorActive > 0) {
         this.tremorActive = Math.max(0, this.tremorActive - dt);
