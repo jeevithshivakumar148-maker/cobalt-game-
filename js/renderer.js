@@ -1509,6 +1509,23 @@ class GameRenderer {
     ctx.lineWidth = 2;
     ctx.strokeRect(x - w * 0.5, topY, w, colH);
 
+    // Target pressure zone bracket drawn directly on the glass column
+    const minT = tube.minTarget !== undefined ? tube.minTarget : 0.55;
+    const maxT = tube.maxTarget !== undefined ? tube.maxTarget : 0.78;
+    const inRange = p >= minT && p <= maxT;
+    const zoneTopY = botY - colH * maxT;
+    const zoneBotY = botY - colH * minT;
+    ctx.fillStyle = inRange ? "rgba(62, 226, 168, 0.2)" : "rgba(247, 178, 75, 0.14)";
+    ctx.fillRect(x - w * 0.5 - 5, zoneTopY, w + 10, zoneBotY - zoneTopY);
+    ctx.strokeStyle = inRange ? "rgba(62, 226, 168, 0.9)" : "rgba(247, 178, 75, 0.8)";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(x - w * 0.5 - 7, zoneTopY);
+    ctx.lineTo(x + w * 0.5 + 7, zoneTopY);
+    ctx.moveTo(x - w * 0.5 - 7, zoneBotY);
+    ctx.lineTo(x + w * 0.5 + 7, zoneBotY);
+    ctx.stroke();
+
     // Brass clamping rings + graduation ticks
     for (let frac = 0.2; frac <= 0.8; frac += 0.2) {
       const ry = botY - colH * frac;
@@ -1561,14 +1578,30 @@ class GameRenderer {
 
     // Floating interaction prompt when player approaches the tube
     if (showPrompt) {
-      const text = tube.activated ? `${tube.label} ONLINE` : `[E] ACTIVATE ${tube.label}`;
+      let text = `[E] ACTIVATE ${tube.label}`;
+      let border = "rgba(62, 226, 168, 0.88)";
+      let textCol = "#96ffda";
+      if (tube.activated) {
+        text = `${tube.label} ONLINE`;
+      } else if (p < minT) {
+        text = `LOW · RAISE TO ${minT.toFixed(2)}–${maxT.toFixed(2)}`;
+        border = "rgba(247, 178, 75, 0.88)";
+        textCol = "#ffd082";
+      } else if (p > maxT) {
+        text = `HIGH · VENT TO ${minT.toFixed(2)}–${maxT.toFixed(2)}`;
+        border = "rgba(255, 79, 100, 0.9)";
+        textCol = "#ff9ea9";
+      } else {
+        text = `[E] ACTIVATE ${tube.label} (OK)`;
+      }
       const py = botY - 38;
+      const boxW = Math.max(136, text.length * 6.8 + 18);
       ctx.fillStyle = "rgba(8, 15, 25, 0.92)";
-      ctx.strokeStyle = tube.activated ? "rgba(62, 226, 168, 0.8)" : "rgba(122, 211, 255, 0.88)";
+      ctx.strokeStyle = border;
       ctx.lineWidth = 1.4;
-      ctx.fillRect(x - 66, py - 14, 132, 22);
-      ctx.strokeRect(x - 66, py - 14, 132, 22);
-      ctx.fillStyle = tube.activated ? "#96ffda" : "#e6f7ff";
+      ctx.fillRect(x - boxW * 0.5, py - 14, boxW, 22);
+      ctx.strokeRect(x - boxW * 0.5, py - 14, boxW, 22);
+      ctx.fillStyle = textCol;
       ctx.font = '700 10px ui-monospace, "Cascadia Mono", Consolas, monospace';
       ctx.fillText(text, x, py + 1);
     }

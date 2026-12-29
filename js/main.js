@@ -83,8 +83,16 @@ const game = new CobaltGame(canvas, {
   },
   onPhaseChange: (phase, levelNumber = 1) => {
     if (levelNumber === 2) {
-      stageKicker.textContent = phase >= 2 ? "LEVEL 2 · PHASE 2" : "LEVEL 2 · PHASE 1";
-      stageTitle.textContent = phase >= 2 ? "BAROMETRIC ACTIVATION" : "BAROMETRIC CHAMBER";
+      if (phase >= 3) {
+        stageKicker.textContent = "LEVEL 2 · PHASE 3";
+        stageTitle.textContent = "PRESSURE CALIBRATED";
+      } else if (phase >= 2) {
+        stageKicker.textContent = "LEVEL 2 · PHASE 2";
+        stageTitle.textContent = "BAROMETRIC ACTIVATION";
+      } else {
+        stageKicker.textContent = "LEVEL 2 · PHASE 1";
+        stageTitle.textContent = "BAROMETRIC CHAMBER";
+      }
     } else if (phase === 3) {
       stageKicker.textContent = "LEVEL 1 · PHASE 3";
       stageTitle.textContent = "COBALT VEIN VAULT";

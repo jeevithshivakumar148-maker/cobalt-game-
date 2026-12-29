@@ -359,15 +359,34 @@ class CobaltGame {
       return false;
     }
 
+    // Enforce target pressure range before activation
+    const minT = tube.minTarget !== undefined ? tube.minTarget : 0.55;
+    const maxT = tube.maxTarget !== undefined ? tube.maxTarget : 0.78;
+    if (tube.pressure < minT || tube.pressure > maxT) {
+      const dir = tube.pressure < minT ? "LOW · USE DRILL/CONSOLE" : "HIGH · USE VALVE/CONSOLE";
+      this.sound.playExitLocked();
+      this.screenShake = Math.max(this.screenShake, 0.25);
+      this.particles.spawnFloatingText(
+        tube.x,
+        tube.bottomY - 128,
+        `${tube.pressure.toFixed(2)} BAR OUT OF RANGE`,
+        "#ff9e8f"
+      );
+      if (this.ui.onToast) {
+        this.ui.onToast(`${tube.label} ${dir} (${minT.toFixed(2)}–${maxT.toFixed(2)})`, "warn");
+      }
+      return false;
+    }
+
     tube.activated = true;
     tube.ventTimer = 1.1;
     const total = this.level.barometricTubes.length;
     const activeCount = this.level.barometricTubes.filter((t) => t.activated).length;
     const allDone = activeCount >= total;
 
-    if (this.currentPhase < 2 && this.level.levelNumber === 2) {
-      this.currentPhase = 2;
-      if (this.ui.onPhaseChange) this.ui.onPhaseChange(2, 2);
+    if (this.level.levelNumber === 2) {
+      this.currentPhase = allDone ? 3 : 2;
+      if (this.ui.onPhaseChange) this.ui.onPhaseChange(this.currentPhase, 2);
     }
 
     this.sound.playTubeActivate(allDone);
