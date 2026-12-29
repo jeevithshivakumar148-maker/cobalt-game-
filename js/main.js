@@ -88,7 +88,10 @@ const game = new CobaltGame(canvas, {
   },
   onPhaseChange: (phase, levelNumber = 1) => {
     if (levelNumber === 4) {
-      if (phase >= 3) {
+      if (phase >= 4) {
+        stageKicker.textContent = "LEVEL 4 · PHASE 4";
+        stageTitle.textContent = "BALANCE ACHIEVED";
+      } else if (phase >= 3) {
         stageKicker.textContent = "LEVEL 4 · PHASE 3";
         stageTitle.textContent = "MAGNETIC TREMORS";
       } else {

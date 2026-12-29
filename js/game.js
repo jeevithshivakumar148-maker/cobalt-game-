@@ -133,7 +133,11 @@ class CobaltGame {
       } else {
         this.tremorCooldown -= dt;
         if (this.tremorCooldown <= 0) {
-          this.tremorCooldown = 12;
+          const totalDep = this.level.outputChutes
+            ? this.level.outputChutes.reduce((s, c) => s + c.deposited, 0)
+            : 0;
+          // Tremors accelerate as output pressure increases (12s down to 5s)
+          this.tremorCooldown = Math.max(5, 12 - totalDep * 0.65);
           this.tremorActive = 2.2;
           this.sound.playDrillStart();
           this.screenShake = Math.max(this.screenShake, 0.85);
@@ -248,6 +252,25 @@ class CobaltGame {
               this.particles.spawnFloatingText(chute.x, chute.y - 135, `+1 → ${chute.short}`, chute.glow);
               if (this.ui.onToast) {
                 this.ui.onToast(`${chute.label}: ${chute.deposited}/${chute.capacity}`, "info");
+              }
+              // Phase 4: Check balance & completion between Chute A and Chute B
+              const [ca, cb] = this.level.outputChutes;
+              const diff = Math.abs(ca.deposited - cb.deposited);
+              if (diff > 2) {
+                this.screenShake = Math.max(this.screenShake, 0.45);
+                this.sound.playExitLocked();
+                if (this.ui.onToast) {
+                  this.ui.onToast(`IMBALANCE (${ca.deposited} vs ${cb.deposited}) · KEEP WITHIN 2!`, "warn");
+                }
+              } else if (ca.deposited >= 5 && cb.deposited >= 5 && !this.objectiveComplete) {
+                this.objectiveComplete = true;
+                this.levelCompleted = true;
+                this.sound.playLevelComplete();
+                this.particles.spawnBurst(this.player.centerX, this.player.centerY, 32, "#3ee2a8", 220, 80);
+                if (this.ui.onPhaseChange) this.ui.onPhaseChange(4, 4);
+                if (this.ui.onToast) {
+                  this.ui.onToast("BALANCED SUPPLY ACHIEVED · LEVEL 4 COMPLETE!", "heal");
+                }
               }
               this._emitHud();
             } else if (this.cobalt <= 0 && this.ui.onToast) {
