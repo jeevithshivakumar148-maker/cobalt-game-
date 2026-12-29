@@ -1,0 +1,209 @@
+// Entry point binding DOM HUD overlays to CobaltGame
+
+const canvas = document.getElementById("game-canvas");
+const hud = document.getElementById("hud");
+const controlsBar = document.getElementById("controls-bar");
+const startOverlay = document.getElementById("start-overlay");
+const respawnOverlay = document.getElementById("respawn-overlay");
+const respawnSub = document.getElementById("respawn-sub");
+const toastEl = document.getElementById("toast");
+
+const hpText = document.getElementById("hp-text");
+const hpBarFill = document.getElementById("hp-bar-fill");
+const hpBarDamage = document.getElementById("hp-bar-damage");
+const hpProgressbar = document.getElementById("hp-progressbar");
+const hpPips = document.getElementById("hp-pips");
+const cpLabel = document.getElementById("checkpoint-label");
+const orePanel = document.getElementById("ore-panel");
+const oreCount = document.getElementById("ore-count");
+const oreBarFill = document.getElementById("ore-bar-fill");
+const oreTargetTick = document.getElementById("ore-target-tick");
+const oreProgressbar = document.getElementById("ore-progressbar");
+const objectiveStatus = document.getElementById("objective-status");
+const completeOverlay = document.getElementById("complete-overlay");
+const statCobalt = document.getElementById("stat-cobalt");
+const statTarget = document.getElementById("stat-target");
+const statTime = document.getElementById("stat-time");
+const statHp = document.getElementById("stat-hp");
+const masterBadge = document.getElementById("master-badge");
+const startL2Badge = document.getElementById("start-l2-badge");
+const stageKicker = document.getElementById("stage-kicker");
+const stageTitle = document.getElementById("stage-title");
+const debugPanel = document.getElementById("debug-panel");
+const dbgMeta = document.getElementById("dbg-meta");
+const btnHitboxes = document.getElementById("dbg-hitboxes");
+
+const btnStart = document.getElementById("btn-start");
+const btnAudio = document.getElementById("btn-audio");
+const btnDebug = document.getElementById("btn-debug");
+const btnRespawn = document.getElementById("btn-respawn");
+
+// Build 5 discrete vitality pips (20 HP each)
+const PIP_COUNT = 5;
+const pipEls = [];
+for (let i = 0; i < PIP_COUNT; i++) {
+  const el = document.createElement("span");
+  el.className = "health-pip filled";
+  hpPips.appendChild(el);
+  pipEls.push(el);
+}
+
+let toastTimer = null;
+let orePopTimer = null;
+function showToast(message, kind = "info") {
+  toastEl.textContent = message;
+  toastEl.className = "toast";
+  if (kind === "warn") toastEl.classList.add("warn");
+  if (kind === "heal") toastEl.classList.add("heal");
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toastEl.classList.add("hidden");
+  }, 2100);
+}
+
+const game = new CobaltGame(canvas, {
+  onStart: () => {
+    startOverlay.classList.add("hidden");
+    hud.classList.remove("hidden");
+    controlsBar.classList.remove("hidden");
+  },
+  onToast: showToast,
+  onRespawnOverlay: (visible, subtitle) => {
+    if (visible) {
+      respawnSub.textContent = subtitle || "CP-01 · Mine Entrance";
+      respawnOverlay.classList.remove("hidden");
+    } else {
+      respawnOverlay.classList.add("hidden");
+    }
+  },
+  onPhaseChange: (phase) => {
+    if (phase === 3) {
+      stageKicker.textContent = "LEVEL 1 · PHASE 3";
+      stageTitle.textContent = "COBALT VEIN VAULT";
+    } else if (phase === 2) {
+      stageKicker.textContent = "LEVEL 1 · PHASE 2";
+      stageTitle.textContent = "PLATFORMS & OBSTACLES";
+    } else {
+      stageKicker.textContent = "LEVEL 1 · PHASE 1";
+      stageTitle.textContent = "THE COBALT ENTRANCE";
+    }
+  },
+  onOreCollected: () => {
+    orePanel.classList.remove("pop");
+    // Trigger CSS pop bounce cleanly
+    void orePanel.offsetWidth;
+    orePanel.classList.add("pop");
+    clearTimeout(orePopTimer);
+    orePopTimer = setTimeout(() => orePanel.classList.remove("pop"), 220);
+  },
+  onLevelComplete: ({ cobalt, totalCobalt, targetCobalt, elapsed, hp, maxHp, allOre }) => {
+    const mins = String(Math.floor(elapsed / 60)).padStart(2, "0");
+    const secs = String(Math.floor(elapsed % 60)).padStart(2, "0");
+    statCobalt.textContent = `${cobalt} / ${totalCobalt}`;
+    statTarget.textContent = cobalt >= targetCobalt ? `TARGET: ${targetCobalt} MET` : `TARGET: ${targetCobalt}`;
+    statTime.textContent = `${mins}:${secs}`;
+    statHp.textContent = `${hp} / ${maxHp}`;
+    masterBadge.classList.toggle("hidden", !allOre);
+    startL2Badge.classList.remove("hidden");
+    completeOverlay.classList.remove("hidden");
+  },
+  onLevelReset: () => {
+    completeOverlay.classList.add("hidden");
+  },
+  onHudUpdate: ({ hp, maxHp, checkpoint, x, y, state, collision, cobalt, totalCobalt, targetCobalt, objectiveComplete }) => {
+    const pct = Math.max(0, Math.min(100, (hp / maxHp) * 100));
+    hpText.textContent = `${hp} / ${maxHp}`;
+    hpBarFill.style.width = `${pct}%`;
+    hpBarDamage.style.width = `${pct}%`;
+    hpProgressbar.setAttribute("aria-valuenow", String(hp));
+
+    hpBarFill.classList.toggle("low", pct <= 30);
+    hpBarFill.classList.toggle("mid", pct > 30 && pct <= 60);
+
+    const filledCount = Math.ceil((hp / maxHp) * PIP_COUNT);
+    pipEls.forEach((pip, idx) => {
+      pip.classList.toggle("filled", idx < filledCount);
+      pip.classList.toggle("low", idx < filledCount && pct <= 30);
+    });
+
+    if (checkpoint) {
+      cpLabel.textContent = `${checkpoint.id} · ${checkpoint.label.toUpperCase()} ACTIVE`;
+    }
+    const total = totalCobalt || 30;
+    const target = targetCobalt || 15;
+    const current = cobalt || 0;
+    const orePct = Math.max(0, Math.min(100, (current / total) * 100));
+    oreCount.textContent = `${current} / ${total}`;
+    oreBarFill.style.width = `${orePct}%`;
+    oreTargetTick.style.left = `${Math.min(100, (target / total) * 100)}%`;
+    oreProgressbar.setAttribute("aria-valuemax", String(total));
+    oreProgressbar.setAttribute("aria-valuenow", String(current));
+    orePanel.classList.toggle("target-met", Boolean(objectiveComplete));
+    orePanel.classList.toggle("complete", current >= total && total > 0);
+    if (objectiveComplete) {
+      objectiveStatus.textContent = "EXIT UNLOCKED · REACH GATE!";
+    } else {
+      const need = Math.max(0, target - current);
+      objectiveStatus.textContent = `OBJECTIVE: ${need} MORE TO UNLOCK EXIT`;
+    }
+
+    dbgMeta.textContent = `POS ${x}, ${y} · ${state} · COL ${collision || "none"} · ORE ${current}/${total}`;
+  },
+  onToggleAudioShortcut: () => toggleAudio(),
+  onToggleDebugShortcut: () => toggleDebug(),
+  onToggleHitboxShortcut: () => toggleHitboxes(),
+});
+
+function toggleHitboxes() {
+  const on = game.toggleHitboxes();
+  btnHitboxes.textContent = on ? "HITBOXES: ON" : "HITBOXES: OFF";
+  btnHitboxes.classList.toggle("active", on);
+}
+
+function toggleAudio() {
+  game.sound.unlock();
+  const muted = game.sound.toggleMute();
+  btnAudio.textContent = muted ? "SFX OFF" : "SFX ON";
+  btnAudio.classList.toggle("active", muted);
+}
+
+function toggleDebug() {
+  const hidden = debugPanel.classList.toggle("hidden");
+  btnDebug.classList.toggle("active", !hidden);
+}
+
+btnStart.addEventListener("click", () => game.start());
+btnAudio.addEventListener("click", toggleAudio);
+btnDebug.addEventListener("click", toggleDebug);
+btnRespawn.addEventListener("click", () => {
+  game.sound.unlock();
+  game.respawnAtCheckpoint("RETURNED TO CHECKPOINT");
+});
+
+document.getElementById("dbg-dmg-25").addEventListener("click", () => game.testDamage(25));
+document.getElementById("dbg-heal-25").addEventListener("click", () => game.testHeal(25));
+document.getElementById("dbg-kill").addEventListener("click", () => game.testDamage(100));
+document.getElementById("dbg-reset").addEventListener("click", () => game.resetPhase());
+document.getElementById("dbg-p2").addEventListener("click", () => game.goToPhase2());
+document.getElementById("dbg-p3").addEventListener("click", () => game.goToPhase3());
+document.getElementById("dbg-complete").addEventListener("click", () => {
+  game.sound.unlock();
+  if (!game.started) game.start();
+  game.completeLevel1();
+});
+document.getElementById("btn-replay").addEventListener("click", () => {
+  game.sound.unlock();
+  game.resetPhase();
+});
+document.getElementById("btn-level2").addEventListener("click", () => {
+  game.sound.unlock();
+  showToast("LEVEL 2 UNLOCKED · READY TO BUILD!", "heal");
+});
+btnHitboxes.addEventListener("click", toggleHitboxes);
+
+if (game.level2Unlocked) {
+  startL2Badge.classList.remove("hidden");
+}
+
+// Start the live animation loop immediately so the mine entrance glows behind the overlay
+game.run();

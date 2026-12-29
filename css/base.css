@@ -1,0 +1,57 @@
+:root {
+  --bg-deep: #070b12;
+  --panel-bg: rgba(9, 15, 25, 0.78);
+  --panel-border: rgba(86, 158, 255, 0.28);
+  --cobalt: #3fa2ff;
+  --cobalt-bright: #7ad3ff;
+  --amber: #f7b24b;
+  --hp-high: #3ee2a8;
+  --hp-mid: #f7b24b;
+  --hp-low: #ff4f64;
+  --text: #e8f1ff;
+  --text-dim: #8ea4c2;
+  --font-ui: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-deep);
+  color: var(--text);
+  font-family: var(--font-ui);
+}
+
+#game-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: default;
+}
+
+.hidden {
+  display: none !important;
+}
+
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 0.7; transform: scale(0.95); }
+  50% { opacity: 1; transform: scale(1.25); }
+}

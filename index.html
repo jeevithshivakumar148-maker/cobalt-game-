@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cobalt Mine — Level 1 · Phases 1–3</title>
-  <link rel="stylesheet" href="style.css" />
+  <title>Cobalt Mine — Level 1 Complete Edition</title>
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/hud.css" />
+  <link rel="stylesheet" href="css/overlays.css" />
 </head>
 <body>
   <div id="game-root">
@@ -42,7 +44,9 @@
           </div>
           <div class="ore-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" id="ore-progressbar">
             <div id="ore-bar-fill" class="ore-bar-fill"></div>
+            <div id="ore-target-tick" class="ore-target-tick" style="left: 50%;" title="Target: 15 Cobalt"></div>
           </div>
+          <div id="objective-status" class="objective-status">OBJECTIVE: COLLECT 15 COBALT</div>
         </div>
       </div>
 
@@ -71,6 +75,7 @@
         <button id="dbg-p2" type="button">GO TO P2</button>
         <button id="dbg-p3" type="button">GO TO P3</button>
         <button id="dbg-hitboxes" type="button">HITBOXES: OFF</button>
+        <button id="dbg-complete" type="button">COMPLETE L1</button>
       </div>
       <div class="debug-meta" id="dbg-meta">POS 0, 0 · STATE idle</div>
     </aside>
@@ -93,7 +98,8 @@
       <div class="overlay-card">
         <div class="eyebrow">SECTOR 01 · SUBTERRANEAN DESCENT</div>
         <h1>COBALT MINE</h1>
-        <p class="subtitle">Level 1 · Phases 1–3 — Entrance, Deep Gallery &amp; Ore Vault</p>
+        <p class="subtitle">Level 1 · Phases 1–4 — Collect 15 Cobalt &amp; Reach Extraction</p>
+        <div id="start-l2-badge" class="unlock-pill hidden">LEVEL 2 UNLOCKED</div>
         <button id="btn-start" class="primary-btn" type="button">ENTER THE MINE</button>
         <div class="start-hints">
           <span>WASD / Arrows to move</span>
@@ -113,8 +119,53 @@
         <div class="respawn-sub" id="respawn-sub">CP-01 · Mine Entrance</div>
       </div>
     </div>
+
+    <!-- Level 1 Completed & Level 2 Unlocked Overlay -->
+    <div id="complete-overlay" class="overlay complete-overlay hidden" aria-live="polite">
+      <div class="overlay-card complete-card">
+        <div class="eyebrow emerald">EXTRACTION CONFIRMED · SECTOR 01 CLEAR</div>
+        <h1 class="complete-title">LEVEL 1 COMPLETED</h1>
+        <div class="unlock-banner" id="unlock-banner">
+          <span class="unlock-dot"></span>
+          <span>LEVEL 2 UNLOCKED</span>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">COBALT ORE</span>
+            <span class="stat-value" id="stat-cobalt">0 / 30</span>
+            <span class="stat-sub" id="stat-target">TARGET: 15 MET</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">CLEAR TIME</span>
+            <span class="stat-value" id="stat-time">00:00</span>
+            <span class="stat-sub">RUN DURATION</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">VITALITY</span>
+            <span class="stat-value" id="stat-hp">100 / 100</span>
+            <span class="stat-sub">AT EXTRACTION</span>
+          </div>
+        </div>
+
+        <div id="master-badge" class="master-badge hidden">ALL 30 / 30 COBALT MASTERED</div>
+
+        <div class="complete-actions">
+          <button id="btn-replay" class="secondary-btn" type="button">PLAY LEVEL 1 AGAIN</button>
+          <button id="btn-level2" class="primary-btn emerald-btn" type="button">ENTER LEVEL 2 →</button>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <script src="script.js"></script>
+  <script src="js/constants.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/level.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>
