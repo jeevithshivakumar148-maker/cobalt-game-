@@ -156,14 +156,34 @@ const game = new CobaltGame(canvas, {
     clearTimeout(orePopTimer);
     orePopTimer = setTimeout(() => orePanel.classList.remove("pop"), 220);
   },
-  onLevelComplete: ({ cobalt, totalCobalt, targetCobalt, elapsed, hp, maxHp, allOre }) => {
+  onLevelComplete: ({ levelNumber = 1, isFinal = false, nextLevel = 2, cobalt, totalCobalt, targetCobalt, elapsed, hp, maxHp, allOre }) => {
     const mins = String(Math.floor(elapsed / 60)).padStart(2, "0");
     const secs = String(Math.floor(elapsed % 60)).padStart(2, "0");
+    const titleEl = completeOverlay.querySelector(".complete-title");
+    const unlockEl = document.getElementById("unlock-banner");
+    const nextBtn = document.getElementById("btn-level2");
+    const replayBtn = document.getElementById("btn-replay");
+    if (titleEl) {
+      titleEl.textContent = isFinal ? "ULTIMATE VICTORY!" : `LEVEL ${levelNumber} COMPLETED`;
+    }
+    if (unlockEl) {
+      unlockEl.innerHTML = isFinal
+        ? '<span class="unlock-dot"></span><span>ALL 5 LEVELS CONQUERED</span>'
+        : `<span class="unlock-dot"></span><span>LEVEL ${nextLevel} UNLOCKED</span>`;
+    }
+    if (nextBtn) {
+      nextBtn.dataset.nextLevel = nextLevel ? String(nextLevel) : "";
+      nextBtn.classList.toggle("hidden", isFinal);
+      nextBtn.textContent = isFinal ? "" : `ENTER LEVEL ${nextLevel} →`;
+    }
+    if (replayBtn) {
+      replayBtn.textContent = isFinal ? "PLAY FROM LEVEL 1" : `PLAY LEVEL ${levelNumber} AGAIN`;
+    }
     statCobalt.textContent = `${cobalt} / ${totalCobalt}`;
     statTarget.textContent = cobalt >= targetCobalt ? `TARGET: ${targetCobalt} MET` : `TARGET: ${targetCobalt}`;
     statTime.textContent = `${mins}:${secs}`;
     statHp.textContent = `${hp} / ${maxHp}`;
-    masterBadge.classList.toggle("hidden", !allOre);
+    masterBadge.classList.toggle("hidden", !allOre && !isFinal);
     startL2Badge.classList.remove("hidden");
     completeOverlay.classList.remove("hidden");
   },
@@ -300,10 +320,15 @@ document.getElementById("dbg-complete").addEventListener("click", () => {
 });
 document.getElementById("btn-replay").addEventListener("click", () => {
   game.sound.unlock();
-  game.resetPhase();
+  if ((game.level.levelNumber || 1) >= 5 && game.levelCompleted) {
+    game.loadLevel(1);
+  } else {
+    game.resetPhase();
+  }
 });
-document.getElementById("btn-level2").addEventListener("click", () => {
-  game.loadLevel2();
+document.getElementById("btn-level2").addEventListener("click", (e) => {
+  const next = parseInt(e.currentTarget.dataset.nextLevel || "2", 10);
+  game.loadLevel(next);
 });
 document.getElementById("dbg-level2").addEventListener("click", () => {
   game.loadLevel2();

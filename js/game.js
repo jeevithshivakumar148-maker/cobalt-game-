@@ -25,7 +25,8 @@ class CobaltGame {
     this.targetCobalt = this.level.targetCobalt || 15;
     this.objectiveComplete = false;
     this.levelCompleted = false;
-    this.level2Unlocked = this._loadLevel2Unlock();
+    this.maxUnlockedLevel = this._loadMaxUnlockedLevel();
+    this.level2Unlocked = this.maxUnlockedLevel >= 2;
     this.runElapsed = 0;
     this._exitLockToastCooldown = 0;
     this.allOreToastShown = false;
@@ -810,39 +811,61 @@ class CobaltGame {
     return true;
   }
 
-  _loadLevel2Unlock() {
+  _loadMaxUnlockedLevel() {
     try {
-      return typeof localStorage !== "undefined" && localStorage.getItem("cobalt_level2_unlocked") === "true";
+      if (typeof localStorage === "undefined") return 1;
+      const saved = parseInt(localStorage.getItem("cobalt_max_unlocked_level") || "1", 10);
+      if (Number.isFinite(saved) && saved >= 1) return Math.min(5, saved);
+      return localStorage.getItem("cobalt_level2_unlocked") === "true" ? 2 : 1;
     } catch {
-      return false;
+      return 1;
     }
+  }
+
+  _unlockNextLevel(currentLevel) {
+    const next = Math.min(5, (currentLevel || 1) + 1);
+    if (next > this.maxUnlockedLevel) {
+      this.maxUnlockedLevel = next;
+    }
+    this.level2Unlocked = this.maxUnlockedLevel >= 2;
+    try {
+      if (typeof localStorage !== "undefined") {
+        localStorage.setItem("cobalt_max_unlocked_level", String(this.maxUnlockedLevel));
+        if (this.level2Unlocked) localStorage.setItem("cobalt_level2_unlocked", "true");
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  _loadLevel2Unlock() {
+    return this._loadMaxUnlockedLevel() >= 2;
   }
 
   _saveLevel2Unlock() {
-    try {
-      if (typeof localStorage !== "undefined") {
-        localStorage.setItem("cobalt_level2_unlocked", "true");
-      }
-    } catch {
-      // Ignore storage errors in restricted contexts
-    }
+    this._unlockNextLevel(1);
   }
 
-  completeLevel1() {
+  completeCurrentLevel(levelNum = this.level.levelNumber || 1) {
     if (this.levelCompleted) return;
     this.levelCompleted = true;
-    this.level2Unlocked = true;
-    this._saveLevel2Unlock();
+    const isFinal = levelNum >= 5;
+    if (!isFinal) {
+      this._unlockNextLevel(levelNum);
+    }
 
     this.player.vx = 0;
     this.player.vy = 0;
     this.sound.playLevelComplete();
     this.particles.spawnRing(this.player.centerX, this.player.centerY, "#3ee2a8", 14, 150, 0.8);
-    this.particles.spawnBurst(this.player.centerX, this.player.centerY, 34, "#8be0ff", 240, 120);
-    this.particles.spawnBurst(this.player.centerX, this.player.centerY, 24, "#3ee2a8", 200, 90);
+    this.particles.spawnBurst(this.player.centerX, this.player.centerY, 36, "#8be0ff", 240, 120);
+    this.particles.spawnBurst(this.player.centerX, this.player.centerY, 26, "#3ee2a8", 200, 90);
 
     if (this.ui.onLevelComplete) {
       this.ui.onLevelComplete({
+        levelNumber: levelNum,
+        isFinal,
+        nextLevel: isFinal ? null : levelNum + 1,
         cobalt: this.cobalt,
         totalCobalt: this.totalCobalt,
         targetCobalt: this.targetCobalt,
@@ -850,9 +873,39 @@ class CobaltGame {
         hp: this.player.hp,
         maxHp: this.player.maxHp,
         allOre: this.cobalt >= this.totalCobalt,
-        level2Unlocked: true,
+        level2Unlocked: this.maxUnlockedLevel >= 2,
       });
     }
+    this._emitHud();
+  }
+
+  completeLevel1() {
+    this.completeCurrentLevel(1);
+  }
+
+  loadLevel(levelNum) {
+    if (levelNum === 2) return this.loadLevel2();
+    if (levelNum === 3) return this.loadLevel3();
+    if (levelNum === 4) return this.loadLevel4();
+    if (levelNum === 5) return this.loadLevel5();
+    this.level = createLevel1Phase1();
+    this.activeCheckpoint = this.level.checkpoints[0];
+    this.currentPhase = 1;
+    this.cobalt = 0;
+    this.totalCobalt = this._computeTotalCobalt();
+    this.targetCobalt = this.level.targetCobalt || 15;
+    this.objectiveComplete = false;
+    this.levelCompleted = false;
+    this.runElapsed = 0;
+    this._exitLockToastCooldown = 0;
+    this.allOreToastShown = false;
+    this.calibrationComplete = false;
+    this.particles.seedAmbientMotes(this.level.width, this.level.height, 165);
+    this.player.resetAt(this.activeCheckpoint);
+    this._snapCamera();
+    if (this.ui.onLevelReset) this.ui.onLevelReset();
+    if (this.ui.onPhaseChange) this.ui.onPhaseChange(1, 1);
+    if (this.ui.onToast) this.ui.onToast("LEVEL 1 · PHASE 1 — THE COBALT ENTRANCE", "info");
     this._emitHud();
   }
 
