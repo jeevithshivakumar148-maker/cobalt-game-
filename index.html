@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cobalt Mine — Level 1 · Phase 1</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-root">
+    <canvas id="game-canvas" aria-label="Cobalt Mine Level 1 Phase 1 game canvas"></canvas>
+
+    <!-- Minimal Diegetic-Style HUD -->
+    <header id="hud" class="hud hidden" aria-live="polite">
+      <div class="hud-left">
+        <div class="health-panel">
+          <div class="health-header">
+            <span class="label">VITALITY</span>
+            <span id="hp-text" class="value">100 / 100</span>
+          </div>
+          <div class="health-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="hp-progressbar">
+            <div id="hp-bar-damage" class="health-bar-damage"></div>
+            <div id="hp-bar-fill" class="health-bar-fill"></div>
+          </div>
+          <div id="hp-pips" class="health-pips" aria-hidden="true"></div>
+        </div>
+
+        <div class="checkpoint-pill" id="checkpoint-pill">
+          <span class="cp-dot"></span>
+          <span id="checkpoint-label">CP-01 · ENTRANCE ACTIVE</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="stage-badge">
+          <span class="stage-kicker">LEVEL 1 · PHASE 1</span>
+          <span class="stage-title">THE COBALT ENTRANCE</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-audio" class="hud-btn" type="button" title="Toggle Sound (M)">SFX ON</button>
+        <button id="btn-debug" class="hud-btn" type="button" title="Toggle Test Controls (T)">TEST</button>
+        <button id="btn-respawn" class="hud-btn" type="button" title="Respawn at Checkpoint (R)">RESPAWN</button>
+      </div>
+    </header>
+
+    <!-- Subtle collapsible test panel for quick verification of health & checkpoint -->
+    <aside id="debug-panel" class="debug-panel hidden" aria-label="System test controls">
+      <div class="debug-title">PHASE 1 TEST CONTROLS</div>
+      <div class="debug-actions">
+        <button id="dbg-dmg-25" type="button">-25 HP</button>
+        <button id="dbg-heal-25" type="button">+25 HP</button>
+        <button id="dbg-kill" type="button">DEFEAT</button>
+        <button id="dbg-reset" type="button">RESET PHASE</button>
+      </div>
+      <div class="debug-meta" id="dbg-meta">POS 0, 0 · STATE idle</div>
+    </aside>
+
+    <!-- Floating toast notification -->
+    <div id="toast" class="toast hidden" role="status"></div>
+
+    <!-- Bottom control legend -->
+    <footer id="controls-bar" class="controls-bar hidden">
+      <span><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> Move</span>
+      <span><kbd>SHIFT</kbd> Sprint</span>
+      <span><kbd>SPACE</kbd> / <kbd>W</kbd> Jump</span>
+      <span><kbd>S</kbd> Crouch / Drop</span>
+      <span><kbd>E</kbd> Checkpoint</span>
+      <span><kbd>R</kbd> Respawn</span>
+    </footer>
+
+    <!-- Atmospheric Start Overlay over live animated entrance -->
+    <div id="start-overlay" class="overlay">
+      <div class="overlay-card">
+        <div class="eyebrow">SECTOR 01 · SUBTERRANEAN DESCENT</div>
+        <h1>COBALT MINE</h1>
+        <p class="subtitle">Level 1 · Phase 1 — Mine Entrance</p>
+        <button id="btn-start" class="primary-btn" type="button">ENTER THE MINE</button>
+        <div class="start-hints">
+          <span>WASD / Arrows to move</span>
+          <span>·</span>
+          <span>Space to jump</span>
+          <span>·</span>
+          <span>Shift to sprint</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Brief Respawn Overlay -->
+    <div id="respawn-overlay" class="respawn-overlay hidden" aria-live="assertive">
+      <div class="respawn-card">
+        <div class="respawn-kicker">SUIT INTEGRITY LOST</div>
+        <div class="respawn-title">RECONSTRUCTING AT CHECKPOINT</div>
+        <div class="respawn-sub" id="respawn-sub">CP-01 · Mine Entrance</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
