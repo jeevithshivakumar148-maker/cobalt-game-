@@ -87,7 +87,10 @@ const game = new CobaltGame(canvas, {
     }
   },
   onPhaseChange: (phase, levelNumber = 1) => {
-    if (levelNumber === 4) {
+    if (levelNumber === 5) {
+      stageKicker.textContent = "LEVEL 5 · PHASE 1";
+      stageTitle.textContent = "DEEPEST CHAMBER";
+    } else if (levelNumber === 4) {
       if (phase >= 4) {
         stageKicker.textContent = "LEVEL 4 · PHASE 4";
         stageTitle.textContent = "BALANCE ACHIEVED";
@@ -302,6 +305,9 @@ document.getElementById("dbg-level3").addEventListener("click", () => {
 });
 document.getElementById("dbg-level4").addEventListener("click", () => {
   game.loadLevel4();
+});
+document.getElementById("dbg-level5").addEventListener("click", () => {
+  game.loadLevel5();
 });
 btnHitboxes.addEventListener("click", toggleHitboxes);
 

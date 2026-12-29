@@ -905,15 +905,42 @@ class CobaltGame {
     this._emitHud();
   }
 
+  loadLevel5() {
+    this.sound.unlock();
+    if (!this.started) this.start();
+    this.level = createLevel5Phase1();
+    this.activeCheckpoint = this.level.checkpoints[0];
+    this.currentPhase = 1;
+    this.cobalt = 0;
+    this.totalCobalt = this._computeTotalCobalt();
+    this.targetCobalt = this.level.targetCobalt || 15;
+    this.objectiveComplete = false;
+    this.levelCompleted = false;
+    this.runElapsed = 0;
+    this._exitLockToastCooldown = 0;
+    this.allOreToastShown = false;
+    this.calibrationComplete = false;
+    this.particles.seedAmbientMotes(this.level.width, this.level.height, 130);
+    this.player.resetAt(this.activeCheckpoint);
+    this._snapCamera();
+    if (this.ui.onLevelReset) this.ui.onLevelReset();
+    if (this.ui.onPhaseChange) this.ui.onPhaseChange(1, 5);
+    if (this.ui.onToast) this.ui.onToast("LEVEL 5 · PHASE 1 — THE DEEPEST CHAMBER", "info");
+    this.sound.playCheckpoint();
+    this._emitHud();
+  }
+
   resetPhase() {
     this.level =
-      this.level.levelNumber === 4
-        ? createLevel4Phase1()
-        : this.level.levelNumber === 3
-          ? createLevel3Phase1()
-          : this.level.levelNumber === 2
-            ? createLevel2Phase1()
-            : createLevel1Phase1();
+      this.level.levelNumber === 5
+        ? createLevel5Phase1()
+        : this.level.levelNumber === 4
+          ? createLevel4Phase1()
+          : this.level.levelNumber === 3
+            ? createLevel3Phase1()
+            : this.level.levelNumber === 2
+              ? createLevel2Phase1()
+              : createLevel1Phase1();
     this.activeCheckpoint = this.level.checkpoints[0];
     this.currentPhase = 1;
     this.cobalt = 0;
