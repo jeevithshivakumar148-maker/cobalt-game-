@@ -193,6 +193,17 @@ class CobaltGame {
         }
       }
 
+      // Interactive barometric tubes (Level 2 Phase 2)
+      if (this.level.barometricTubes && this.input.interactPressed) {
+        for (const tube of this.level.barometricTubes) {
+          const dist = Math.hypot(this.player.centerX - tube.x, this.player.bottom - tube.bottomY);
+          if (dist < 74) {
+            this.activateBarometricTube(tube);
+            break;
+          }
+        }
+      }
+
       // Interactive mining equipment (Level 2 Phase 1)
       if (this.level.equipment && this.input.interactPressed) {
         for (const eq of this.level.equipment) {
@@ -337,6 +348,46 @@ class CobaltGame {
       }
     }
     return sum;
+  }
+
+  activateBarometricTube(tube) {
+    if (!tube) return false;
+    if (tube.activated) {
+      if (this.ui.onToast) {
+        this.ui.onToast(`${tube.label} ALREADY ONLINE · ${tube.pressure.toFixed(2)} BAR`, "info");
+      }
+      return false;
+    }
+
+    tube.activated = true;
+    tube.ventTimer = 1.1;
+    const total = this.level.barometricTubes.length;
+    const activeCount = this.level.barometricTubes.filter((t) => t.activated).length;
+    const allDone = activeCount >= total;
+
+    if (this.currentPhase < 2 && this.level.levelNumber === 2) {
+      this.currentPhase = 2;
+      if (this.ui.onPhaseChange) this.ui.onPhaseChange(2, 2);
+    }
+
+    this.sound.playTubeActivate(allDone);
+    this.particles.spawnRing(tube.x, tube.bottomY - 96, "#3ee2a8", 12, 84, 0.58);
+    this.particles.spawnBurst(tube.x, tube.bottomY - 96, 18, "#8be0ff", 155, 45);
+    this.particles.spawnFloatingText(tube.x, tube.bottomY - 128, `${tube.label} ONLINE`, "#96ffda");
+
+    if (this.ui.onTubeActivated) {
+      this.ui.onTubeActivated(tube, activeCount, total);
+    }
+    if (this.ui.onToast) {
+      if (allDone) {
+        this.ui.onToast(`ALL ${total}/${total} BAROMETRIC TUBES ONLINE!`, "heal");
+      } else {
+        this.ui.onToast(`${tube.label} ACTIVATED (${activeCount}/${total})`, "info");
+      }
+    }
+
+    this._emitHud();
+    return true;
   }
 
   _updateChamberSystems(dt) {
@@ -700,7 +751,10 @@ class CobaltGame {
     if (!this.ui.onHudUpdate) return;
     const x = Math.round(this.player.centerX);
     const y = Math.round(this.player.bottom);
-    const key = `${this.player.hp}|${this.activeCheckpoint.id}|${x}|${y}|${this.player.state}|${this.player.lastCollision}|${this.currentPhase}|${this.cobalt}|${this.objectiveComplete}`;
+    const tubeState = this.level.barometricTubes
+      ? this.level.barometricTubes.map((t) => (t.activated ? "1" : "0")).join("")
+      : "";
+    const key = `${this.player.hp}|${this.activeCheckpoint.id}|${x}|${y}|${this.player.state}|${this.player.lastCollision}|${this.currentPhase}|${this.cobalt}|${this.objectiveComplete}|${this.level.levelNumber || 1}|${tubeState}`;
     if (this._lastHudKey === key) return;
     this._lastHudKey = key;
     this.ui.onHudUpdate({
@@ -712,10 +766,12 @@ class CobaltGame {
       state: this.player.state,
       collision: this.player.lastCollision,
       phase: this.currentPhase,
+      levelNumber: this.level.levelNumber || 1,
       cobalt: this.cobalt,
       totalCobalt: this.totalCobalt,
       targetCobalt: this.targetCobalt,
       objectiveComplete: this.objectiveComplete,
+      barometricTubes: this.level.barometricTubes || null,
     });
   }
 

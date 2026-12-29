@@ -87,11 +87,12 @@ class GameRenderer {
       this._drawTimberFrame(ctx, frame, WORLD.GROUND_Y);
     }
 
-    // 5b. Barometric tubes & overhead manifold pipes (Level 2 Phase 1)
+    // 5b. Barometric tubes & overhead manifold pipes (Level 2 Phase 1 & 2)
     if (level.barometricTubes) {
       this._drawManifoldPipes(ctx, level.barometricTubes);
       for (const tube of level.barometricTubes) {
-        this._drawBarometricTube(ctx, tube, time);
+        const dist = Math.hypot(player.centerX - tube.x, player.bottom - tube.bottomY);
+        this._drawBarometricTube(ctx, tube, time, dist < 74 && !player.dead);
       }
     }
 
@@ -1438,7 +1439,7 @@ class GameRenderer {
     ctx.fillRect(minX, 164, maxX - minX, 3);
   }
 
-  _drawBarometricTube(ctx, tube, time) {
+  _drawBarometricTube(ctx, tube, time, showPrompt = false) {
     const x = tube.x;
     const w = tube.width;
     const topY = tube.topY + 42;
@@ -1545,8 +1546,32 @@ class GameRenderer {
     // Numeric tube label & live BAR reading
     ctx.textAlign = "center";
     ctx.font = '700 9px ui-monospace, "Cascadia Mono", Consolas, monospace';
-    ctx.fillStyle = isHigh ? "#ff9e8f" : "#9ad8ff";
+    ctx.fillStyle = tube.activated ? "#8af2ce" : isHigh ? "#ff9e8f" : "#9ad8ff";
     ctx.fillText(`${tube.label} · ${p.toFixed(2)} BAR`, x, botY + 52);
+
+    // Activated status ring/beacon on base plinth
+    if (tube.activated) {
+      ctx.fillStyle = "#3ee2a8";
+      ctx.beginPath();
+      ctx.arc(x + w * 0.5 + 8, botY + 12, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(62, 226, 168, 0.22)";
+      ctx.fillRect(x - w * 0.5 - 6, topY + 2, w + 12, colH - 4);
+    }
+
+    // Floating interaction prompt when player approaches the tube
+    if (showPrompt) {
+      const text = tube.activated ? `${tube.label} ONLINE` : `[E] ACTIVATE ${tube.label}`;
+      const py = botY - 38;
+      ctx.fillStyle = "rgba(8, 15, 25, 0.92)";
+      ctx.strokeStyle = tube.activated ? "rgba(62, 226, 168, 0.8)" : "rgba(122, 211, 255, 0.88)";
+      ctx.lineWidth = 1.4;
+      ctx.fillRect(x - 66, py - 14, 132, 22);
+      ctx.strokeRect(x - 66, py - 14, 132, 22);
+      ctx.fillStyle = tube.activated ? "#96ffda" : "#e6f7ff";
+      ctx.font = '700 10px ui-monospace, "Cascadia Mono", Consolas, monospace';
+      ctx.fillText(text, x, py + 1);
+    }
   }
 
   _drawEquipment(ctx, eq, showPrompt, time) {

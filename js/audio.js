@@ -204,4 +204,10 @@ class SoundEngine {
     this.playTone(783.99, 0.14, "sine", 0.15, 783.99, 0.08);
     this.playTone(1046.5, 0.28, "triangle", 0.14, 1060, 0.16);
   }
+
+  playTubeActivate(allDone = false) {
+    this.playTone(392, 0.12, "sine", 0.16, 440, 0);
+    this.playTone(587.33, 0.16, "triangle", 0.16, 659.25, 0.07);
+    this.playTone(allDone ? 1046.5 : 880, allDone ? 0.42 : 0.26, "sine", 0.16, allDone ? 1174.66 : 900, 0.14);
+  }
 }

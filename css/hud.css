@@ -234,6 +234,95 @@
   color: var(--amber);
 }
 
+.tubes-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: fit-content;
+  min-width: 210px;
+  padding: 7px 11px;
+  border-radius: 8px;
+  background: var(--panel-bg);
+  border: 1px solid rgba(122, 211, 255, 0.36);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  transition: transform 140ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.tubes-panel.pop {
+  transform: scale(1.04);
+  border-color: var(--cobalt-bright);
+  box-shadow: 0 0 18px rgba(122, 211, 255, 0.45);
+}
+
+.tubes-panel.complete {
+  border-color: rgba(62, 226, 168, 0.72);
+  box-shadow: 0 0 22px rgba(62, 226, 168, 0.32);
+}
+
+.tubes-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tubes-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--text-dim);
+}
+
+.tubes-value {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cobalt-bright);
+}
+
+.tubes-panel.complete .tubes-value {
+  color: var(--hp-high);
+}
+
+.tubes-chips {
+  display: flex;
+  gap: 4px;
+}
+
+.tube-chip {
+  flex: 1;
+  text-align: center;
+  padding: 3px 4px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--text-dim);
+  transition: background 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+.tube-chip.active {
+  background: rgba(62, 226, 168, 0.18);
+  border-color: rgba(62, 226, 168, 0.72);
+  color: #96ffda;
+  box-shadow: 0 0 10px rgba(62, 226, 168, 0.28);
+}
+
+.tubes-status {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  color: var(--amber);
+}
+
+.tubes-panel.complete .tubes-status {
+  color: var(--hp-high);
+}
+
 .ore-panel.target-met {
   border-color: rgba(62, 226, 168, 0.55);
 }

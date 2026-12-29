@@ -20,6 +20,10 @@ const oreBarFill = document.getElementById("ore-bar-fill");
 const oreTargetTick = document.getElementById("ore-target-tick");
 const oreProgressbar = document.getElementById("ore-progressbar");
 const objectiveStatus = document.getElementById("objective-status");
+const tubesPanel = document.getElementById("tubes-panel");
+const tubesCount = document.getElementById("tubes-count");
+const tubesChips = document.getElementById("tubes-chips");
+const tubesStatus = document.getElementById("tubes-status");
 const completeOverlay = document.getElementById("complete-overlay");
 const statCobalt = document.getElementById("stat-cobalt");
 const statTarget = document.getElementById("stat-target");
@@ -50,6 +54,7 @@ for (let i = 0; i < PIP_COUNT; i++) {
 
 let toastTimer = null;
 let orePopTimer = null;
+let tubesPopTimer = null;
 function showToast(message, kind = "info") {
   toastEl.textContent = message;
   toastEl.className = "toast";
@@ -78,8 +83,8 @@ const game = new CobaltGame(canvas, {
   },
   onPhaseChange: (phase, levelNumber = 1) => {
     if (levelNumber === 2) {
-      stageKicker.textContent = "LEVEL 2 · PHASE 1";
-      stageTitle.textContent = "BAROMETRIC CHAMBER";
+      stageKicker.textContent = phase >= 2 ? "LEVEL 2 · PHASE 2" : "LEVEL 2 · PHASE 1";
+      stageTitle.textContent = phase >= 2 ? "BAROMETRIC ACTIVATION" : "BAROMETRIC CHAMBER";
     } else if (phase === 3) {
       stageKicker.textContent = "LEVEL 1 · PHASE 3";
       stageTitle.textContent = "COBALT VEIN VAULT";
@@ -113,7 +118,14 @@ const game = new CobaltGame(canvas, {
   onLevelReset: () => {
     completeOverlay.classList.add("hidden");
   },
-  onHudUpdate: ({ hp, maxHp, checkpoint, x, y, state, collision, cobalt, totalCobalt, targetCobalt, objectiveComplete }) => {
+  onTubeActivated: () => {
+    tubesPanel.classList.remove("pop");
+    void tubesPanel.offsetWidth;
+    tubesPanel.classList.add("pop");
+    clearTimeout(tubesPopTimer);
+    tubesPopTimer = setTimeout(() => tubesPanel.classList.remove("pop"), 220);
+  },
+  onHudUpdate: ({ hp, maxHp, checkpoint, x, y, state, collision, levelNumber, cobalt, totalCobalt, targetCobalt, objectiveComplete, barometricTubes }) => {
     const pct = Math.max(0, Math.min(100, (hp / maxHp) * 100));
     hpText.textContent = `${hp} / ${maxHp}`;
     hpBarFill.style.width = `${pct}%`;
@@ -148,6 +160,33 @@ const game = new CobaltGame(canvas, {
     } else {
       const need = Math.max(0, target - current);
       objectiveStatus.textContent = `OBJECTIVE: ${need} MORE TO UNLOCK EXIT`;
+    }
+
+    if (levelNumber === 2 && barometricTubes) {
+      tubesPanel.classList.remove("hidden");
+      const activeCount = barometricTubes.filter((t) => t.activated).length;
+      const totalTubes = barometricTubes.length;
+      tubesCount.textContent = `${activeCount} / ${totalTubes}`;
+      tubesPanel.classList.toggle("complete", activeCount >= totalTubes);
+      tubesStatus.textContent = activeCount >= totalTubes
+        ? "ALL TUBES ONLINE & STABLE"
+        : `APPROACH TUBE · PRESS [E] (${totalTubes - activeCount} LEFT)`;
+      if (tubesChips.children.length !== totalTubes) {
+        tubesChips.innerHTML = "";
+        for (const t of barometricTubes) {
+          const chip = document.createElement("span");
+          chip.className = "tube-chip";
+          chip.textContent = t.label.replace("BT-", "");
+          tubesChips.appendChild(chip);
+        }
+      }
+      barometricTubes.forEach((t, idx) => {
+        if (tubesChips.children[idx]) {
+          tubesChips.children[idx].classList.toggle("active", Boolean(t.activated));
+        }
+      });
+    } else {
+      tubesPanel.classList.add("hidden");
     }
 
     dbgMeta.textContent = `POS ${x}, ${y} · ${state} · COL ${collision || "none"} · ORE ${current}/${total}`;

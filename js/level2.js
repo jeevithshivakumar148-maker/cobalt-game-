@@ -67,6 +67,7 @@ function createLevel2Phase1() {
         targetPressure: 0.44,
         basePhase: 0.3,
         ventTimer: 0,
+        activated: false,
       },
       {
         id: "BT-02",
@@ -79,6 +80,7 @@ function createLevel2Phase1() {
         targetPressure: 0.86,
         basePhase: 1.5,
         ventTimer: 0,
+        activated: false,
       },
       {
         id: "BT-03",
@@ -91,6 +93,7 @@ function createLevel2Phase1() {
         targetPressure: 0.68,
         basePhase: 2.4,
         ventTimer: 0,
+        activated: false,
       },
       {
         id: "BT-04",
@@ -103,6 +106,7 @@ function createLevel2Phase1() {
         targetPressure: 0.91,
         basePhase: 3.7,
         ventTimer: 0,
+        activated: false,
       },
       {
         id: "BT-05",
@@ -115,6 +119,7 @@ function createLevel2Phase1() {
         targetPressure: 0.56,
         basePhase: 4.8,
         ventTimer: 0,
+        activated: false,
       },
     ],
 
